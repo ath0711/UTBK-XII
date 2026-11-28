@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Teacher page — UTBK Training</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .page { max-width: 980px; }
+    textarea { width: 100%; min-height: 120px; padding: 10px 12px; border: 1px solid #c9d0db; border-radius: 8px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+    textarea#src { min-height: 340px; }
+    input[type=number], input[type=datetime-local], input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid #c9d0db; border-radius: 8px; font: inherit; background: #fff; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; }
+    @media (max-width: 720px) { .grid2, .grid3, .grid4 { grid-template-columns: 1fr; } }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tabs button { padding: 10px 16px; border-radius: 8px; border: 1px solid #c4d2e8; background: #fff; color: var(--brand); font-weight: 600; }
+    .tabs button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn.sm { padding: 7px 12px; font-size: 14px; }
+    .btn.bad { background: var(--bad); }
+    .btn.ghost.bad { background: #fff; color: var(--bad); border-color: #efc2bd; }
+    .tcard h3 { margin: 0; font-size: 17px; }
+    .tcard .idline { font-size: 13px; color: var(--muted); }
+    .tcard .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .chip { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 13px; background: var(--brand-soft); color: var(--brand); margin: 4px 4px 0 0; }
+    .chip.ok { background: var(--ok-soft); color: var(--ok); }
+    .chip.warnc { background: var(--warn-soft); color: #8a5d00; }
+    .chip.badc { background: var(--bad-soft); color: var(--bad); }
+    .clsbox { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px; }
+    .clsbox label { font-size: 14.5px; display: inline-flex; gap: 6px; align-items: center; }
+    .codeline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .codeline input { max-width: 200px; }
+    .savebar { position: sticky; bottom: 0; background: #fffbe8; border-top: 2px solid var(--warn); padding: 12px 20px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; z-index: 5; }
+    .savebar[hidden] { display: none; }
+    .msg { padding: 10px 14px; border-radius: 8px; margin-top: 12px; }
+    .msg.ok { background: var(--ok-soft); color: var(--ok); }
+    .msg.bad { background: var(--bad-soft); color: var(--bad); }
+    .msg.info { background: var(--brand-soft); color: var(--brand); }
+    .fmt { background: #f6f8fb; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; white-space: pre-wrap; }
+    .pv-sec { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+    .pv-pass { background: #f6f8fb; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+    .pv-q { margin: 10px 0; font-size: 14.5px; }
+    .pv-q ol { margin: 4px 0 0; padding-left: 22px; list-style: upper-alpha; }
+    .pv-q li.k { color: var(--ok); font-weight: 700; }
+    .tag { font-size: 12px; background: var(--brand-soft); color: var(--brand); border-radius: 99px; padding: 1px 8px; margin-left: 6px; }
+    .errs { background: var(--bad-soft); color: var(--bad); padding: 10px 14px; border-radius: 8px; }
+    .steps li { margin: 4px 0; }
+    .toggles { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
+    .toggles label { display: inline-flex; gap: 6px; align-items: center; }
+    .clsrow { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 12px; }
+    .clsrow .top { display: flex; gap: 10px; align-items: center; }
+    .clsrow .top input { flex: 1; }
+    .muted-box { color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="topbar"><h1>Teacher page — UTBK Training</h1><div class="who" id="who"><a href="index.html" target="_blank">Open student page</a></div></div>
+  <div class="page" id="main"><div class="loading">Loading…</div></div>
+  <div class="savebar" id="savebar" hidden>
+    <span><b>You have unsaved changes.</b> Students see them about 1 minute after you save.</span>
+    <span><button class="btn ghost sm" id="discard">Discard</button> <button class="btn ok" id="save">Save changes</button></span>
+  </div>
+
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var TP = window.TP, $ = function (id) { return document.getElementById(id); }, esc = TP.esc;
+    var main = $("main");
+
+    /* ---------------- local storage (this laptop only) ---------------- */
+    var LS = {
+      get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+      set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+      del: function (k) { try { localStorage.removeItem(k); } catch (e) { } }
+    };
+    var SS = {
+      get: function (k) { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } },
+      set: function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+      del: function (k) { try { sessionStorage.removeItem(k); } catch (e) { } }
+    };
+    var KNOWN = LS.get("tp_teacher_codes", {}); // codes typed on this laptop, so you can look them up later
+    function remember(key, code) { if (code) KNOWN[key] = code; else delete KNOWN[key]; LS.set("tp_teacher_codes", KNOWN); }
+    function drafts() { return LS.get("tp_teacher_drafts", {}); }
+    function saveDraft(id, d) { var all = drafts(); all[id] = d; LS.set("tp_teacher_drafts", all); }
+
+    /* ---------------- GitHub ---------------- */
+    var GH = null; // {repo, branch, token}
+    function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
+    function b64dec(s) { return decodeURIComponent(escape(atob(String(s).replace(/\s/g, "")))); }
+    function api(method, path, body) {
+      return fetch("https://api.github.com/repos/" + GH.repo + path, {
+        method: method,
+        headers: { "Authorization": "Bearer " + GH.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+        body: body ? JSON.stringify(body) : undefined,
+        cache: "no-store"
+      }).then(function (r) {
+        return r.text().then(function (txt) {
+          var data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { }
+          if (!r.ok) { var err = new Error((data && data.message) || ("GitHub error " + r.status)); err.status = r.status; throw err; }
+          return data;
+        });
+      });
+    }
+    function encPath(p) { return p.split("/").map(encodeURIComponent).join("/"); }
+    function getFile(path) {
+      return api("GET", "/contents/" + encPath(path) + "?ref=" + encodeURIComponent(GH.branch) + "&t=" + Date.now())
+        .then(function (d) { return { text: b64dec(d.content), sha: d.sha }; })
+        .catch(function (e) { if (e.status === 404) return null; throw e; });
+    }
+    function putFile(path, text, sha, message) {
+      var body = { message: message, content: b64enc(text), branch: GH.branch };
+      if (sha) body.sha = sha;
+      return api("PUT", "/contents/" + encPath(path), body).then(function (d) { return d.content.sha; });
+    }
+
+    /* ---------------- time (always WITA, UTC+8) ---------------- */
+    function isoToInput(iso) {
+      var ms = Date.parse(iso || ""); if (isNaN(ms)) return "";
+      return new Date(ms + 8 * 3600e3).toISOString().slice(0, 16);
+    }
+    function inputToIso(v) { return v ? v + ":00+08:00" : ""; }
+    function fmtWita(iso) {
+      var ms = Date.parse(iso || ""); if (isNaN(ms)) return "";
+      var d = new Date(ms + 8 * 3600e3), mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return d.getUTCDate() + " " + mo[d.getUTCMonth()] + " " + d.getUTCFullYear() + ", " + ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2) + " WITA";
+    }
+
+    /* ---------------- state ---------------- */
+    var CFG = null, CFG_SHA = null, CFG_SAVED = "", TESTS = {}, TAB = "tests", DIRTY = false;
+    var EDIT = null; // new-test form state
+
+    function readConfig(text) {
+      var w = {}; new Function("window", text)(w);
+      if (!w.APP_CONFIG) throw new Error("config.js has no APP_CONFIG");
+      return w.APP_CONFIG;
+    }
+    function readTest(text) {
+      var got = null; new Function("registerTest", text)(function (t) { got = t; });
+      return got;
+    }
+    function normalizeCfg(c) {
+      c.classes = c.classes || {};
+      Object.keys(c.classes).forEach(function (k) {
+        var v = c.classes[k];
+        c.classes[k] = (Array.isArray(v) ? v : String(v).split(/\r?\n/)).map(function (s) { return String(s).trim(); }).filter(Boolean);
+      });
+      c.tests = c.tests || [];
+      c.accessCodes = c.accessCodes || {};
+      c.testSettings = c.testSettings || {};
+      c.unlimitedAttemptsFor = c.unlimitedAttemptsFor || [];
+      c.antiCheat = c.antiCheat || {};
+      return c;
+    }
+    function idOf(path) { return path.replace(/^.*\//, "").replace(/\.js$/, ""); }
+
+    /* write config.js back in a readable form */
+    function q(s) { return JSON.stringify(String(s == null ? "" : s)); }
+    function configSource(c) {
+      var L = [];
+      L.push("/* ================================================================");
+      L.push("   TEACHER SETTINGS — easiest to change on teacher.html.");
+      L.push("   teacher.html rewrites this whole file when you click Save.");
+      L.push("   You can still edit it by hand on GitHub if you need to.");
+      L.push("   ================================================================ */");
+      L.push("window.APP_CONFIG = {");
+      L.push("");
+      L.push("  appTitle: " + q(c.appTitle) + ",");
+      L.push("  teacher: " + q(c.teacher) + ",");
+      L.push("");
+      L.push("  /* Google Form (pre-filled link with NAMA, KELAS, TES, SKOR, CATATAN, JAWABAN). \"\" = scores are not sent. */");
+      L.push("  googleFormPrefilledLink: " + q(c.googleFormPrefilledLink) + ",");
+      L.push("");
+      L.push("  /* Classes and student names, one name per line. */");
+      L.push("  classes: {");
+      var ck = Object.keys(c.classes);
+      ck.forEach(function (k, i) {
+        L.push("    " + q(k) + ": `");
+        c.classes[k].forEach(function (n) { L.push("      " + String(n).replace(/[`\\]/g, "").replace(/\$\{/g, "$ {")); });
+        L.push("    `" + (i < ck.length - 1 ? "," : ""));
+      });
+      L.push("  },");
+      L.push("");
+      L.push("  /* Names that can take every test unlimited times and see hidden/unopened tests (teachers). */");
+      L.push("  unlimitedAttemptsFor: " + JSON.stringify(c.unlimitedAttemptsFor) + ",");
+      L.push("");
+      L.push("  /* Access code per test (\"hidden:…\" = scrambled). \"\" = no code. A test not listed uses the code inside its file. */");
+      L.push("  accessCodes: " + JSON.stringify(c.accessCodes, null, 2).replace(/\n/g, "\n  ") + ",");
+      L.push("");
+      L.push("  /* Teacher PIN (\"Reopen (teacher)\": +1 attempt) and lock passcode (reopens a locked test). \"\" lock = use the PIN. */");
+      L.push("  teacherResetCode: " + q(c.teacherResetCode) + ",");
+      L.push("  lockCode: " + q(c.lockCode) + ",");
+      L.push("");
+      L.push("  /* Leave detection. */");
+      L.push("  antiCheat: " + JSON.stringify(c.antiCheat, null, 2).replace(/\n/g, "\n  ") + ",");
+      L.push("");
+      L.push("  /* Per-test settings from teacher.html — they win over the test file.");
+      L.push("     openFrom / closeAt: when students see the test (WITA). classes: [] = all classes. hidden: true = students don't see it. */");
+      L.push("  testSettings: " + JSON.stringify(c.testSettings, null, 2).replace(/\n/g, "\n  ") + ",");
+      L.push("");
+      // keep any other keys we don't manage
+      var known = ["appTitle", "teacher", "googleFormPrefilledLink", "classes", "unlimitedAttemptsFor", "accessCodes", "teacherResetCode", "lockCode", "antiCheat", "testSettings", "tests"];
+      Object.keys(c).forEach(function (k) {
+        if (known.indexOf(k) < 0) L.push("  " + k + ": " + JSON.stringify(c[k], null, 2).replace(/\n/g, "\n  ") + ",", "");
+      });
+      L.push("  /* Tests shown to students (top = first). */");
+      L.push("  tests: [");
+      c.tests.forEach(function (p, i) { L.push("    " + q(p) + (i < c.tests.length - 1 ? "," : "")); });
+      L.push("  ]");
+      L.push("};");
+      return L.join("\n") + "\n";
+    }
+
+    /* effective settings of a test = file values, then testSettings overrides */
+    function eff(id) {
+      var f = (TESTS[id] && TESTS[id].obj) || {}, o = CFG.testSettings[id] || {}, has = function (k) { return Object.prototype.hasOwnProperty.call(o, k); };
+      return {
+        openFrom: has("openFrom") ? o.openFrom : (f.openFrom || ""),
+        closeAt: has("closeAt") ? o.closeAt : (f.closeAt || ""),
+        classes: Array.isArray(o.classes) ? o.classes : (f.classes || []),
+        hidden: typeof o.hidden === "boolean" ? o.hidden : f.open === false,
+        attempts: Number(o.attempts) > 0 ? Number(o.attempts) : (Number(f.attempts) || 1),
+        duration: Number(o.duration) > 0 ? Number(o.duration) : (Number(f.duration) || 30)
+      };
+    }
+    function setTS(id, key, val) {
+      CFG.testSettings[id] = CFG.testSettings[id] || {};
+      CFG.testSettings[id][key] = val;
+      markDirty();
+    }
+    function codeState(id) {
+      var t = TESTS[id] && TESTS[id].obj;
+      if (t && t.enc) return { kind: "enc" };
+      var has = Object.prototype.hasOwnProperty.call(CFG.accessCodes, id);
+      var raw = has ? String(CFG.accessCodes[id] || "").trim() : "";
+      if (has && !raw) return { kind: "none" };
+      var hash = raw ? (raw.match(/^hidden:([0-9a-f]{8})$/i) || [])[1] : (t && t.codeHash);
+      if (raw && !hash) return { kind: "plain", code: raw };
+      if (!hash) return { kind: "none" };
+      var k = KNOWN["test:" + id];
+      return { kind: "hidden", code: k && TP.hash(k.toUpperCase()) === String(hash).toLowerCase() ? k : "" };
+    }
+    function hiddenCode(code) { return "hidden:" + TP.hash(String(code).trim().toUpperCase()); }
+
+    function markDirty() {
+      DIRTY = configSource(CFG) !== CFG_SAVED;
+      $("savebar").hidden = !DIRTY;
+    }
+    window.addEventListener("beforeunload", function (e) { if (DIRTY) { e.preventDefault(); e.returnValue = ""; } });
+
+    /* ---------------- connect ---------------- */
+    function renderConnect(msg) {
+      var saved = LS.get("tp_teacher_gh", null) || SS.get("tp_teacher_gh") || {};
+      main.innerHTML =
+        '<div class="card"><h2>Sign in</h2>' +
+        '<p class="muted small">This page saves your changes straight into your GitHub website. It needs a GitHub key once. The key stays on this laptop only.</p>' +
+        '<div class="grid2"><div><label class="field" for="repo">GitHub repository</label><input type="text" id="repo" value="' + esc(saved.repo || "ath0711/UTBK-XII") + '"></div>' +
+        '<div><label class="field" for="branch">Branch</label><input type="text" id="branch" value="' + esc(saved.branch || "main") + '"></div></div>' +
+        '<label class="field" for="tok">GitHub key (token)</label><input type="password" id="tok" autocomplete="off" placeholder="github_pat_…" value="' + esc(saved.token || "") + '">' +
+        '<div class="toggles"><label><input type="checkbox" id="rem" ' + (LS.get("tp_teacher_gh", null) || !saved.token ? "checked" : "") + '> Remember on this laptop (don\'t tick on a shared computer)</label></div>' +
+        '<div class="row-btns"><button class="btn" id="go">Sign in</button></div>' +
+        (msg ? '<div class="msg bad">' + esc(msg) + "</div>" : "") +
+        '</div><div class="card"><h2>How to get the key (once)</h2><ol class="steps">' +
+        '<li>On github.com, sign in as <b>ath0711</b>, then open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> → <b>Generate new token</b>.</li>' +
+        '<li>Name: <i>Teacher page</i>. Expiration: choose a date (e.g. 1 year).</li>' +
+        '<li>Repository access: <b>Only select repositories</b> → <b>UTBK-XII</b>.</li>' +
+        '<li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Nothing else.</li>' +
+        '<li>Click <b>Generate token</b>, copy it, paste it above.</li></ol>' +
+        '<p class="muted small">Never send this key to students or put it in a file. If you think someone saw it, delete it on GitHub and make a new one.</p></div>';
+      $("go").onclick = function () {
+        GH = { repo: $("repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, ""), branch: $("branch").value.trim() || "main", token: $("tok").value.trim() };
+        if (!GH.token) return renderConnect("Paste your GitHub key first.");
+        if ($("rem").checked) { LS.set("tp_teacher_gh", GH); SS.del("tp_teacher_gh"); } else { LS.del("tp_teacher_gh"); SS.set("tp_teacher_gh", GH); }
+        loadAll();
+      };
+    }
+    function signOut() {
+      if (DIRTY && !confirm("You have unsaved changes. Sign out anyway?")) return;
+      DIRTY = false; LS.del("tp_teacher_gh"); SS.del("tp_teacher_gh"); GH = null; $("savebar").hidden = true;
+      $("who").innerHTML = '<a href="index.html" target="_blank">Open student page</a>';
+      renderConnect();
+    }
+
+    /* ---------------- load everything ---------------- */
+    function loadAll() {
+      main.innerHTML = '<div class="loading">Loading your tests from GitHub…</div>';
+      getFile("config.js").then(function (f) {
+        if (!f) throw new Error("config.js was not found in " + GH.repo + " (" + GH.branch + ").");
+        CFG = normalizeCfg(readConfig(f.text)); CFG_SHA = f.sha; CFG_SAVED = configSource(CFG);
+        TESTS = {};
+        return Promise.all(CFG.tests.map(function (p) {
+          return getFile(p).then(function (tf) {
+            var id = idOf(p), obj = null, err = "";
+            if (!tf) err = "File not found on GitHub";
+            else { try { obj = readTest(tf.text); if (!obj) err = "Not a test file"; } catch (e) { err = "Could not read the file"; } }
+            if (obj && obj.id) id = obj.id;
+            TESTS[id] = { path: p, obj: obj, sha: tf && tf.sha, err: err };
+          });
+        }));
+      }).then(function () {
+        DIRTY = false; $("savebar").hidden = true;
+        $("who").innerHTML = '<span>' + esc(GH.repo) + '</span> · <a href="index.html" target="_blank">Open student page</a> · <a href="#" id="out">Sign out</a>';
+        $("out").onclick = function (e) { e.preventDefault(); signOut(); };
+        render();
+      }).catch(function (e) {
+        var m = e.status === 401 ? "GitHub did not accept this key. Check that you copied all of it and that it hasn't expired."
+          : e.status === 404 ? "Repository not found, or the key has no access to it. Check the name and that the key includes this repository."
+          : String(e.message || e);
+        renderConnect(m);
+      });
+    }
+    function idByPath(p) { var r = null; Object.keys(TESTS).forEach(function (id) { if (TESTS[id].path === p) r = id; }); return r || idOf(p); }
+
+    /* ---------------- layout ---------------- */
+    function render() {
+      var tabs = [["tests", "Tests"], ["new", EDIT && EDIT.editing ? "Edit test" : "New test"], ["classes", "Classes"], ["settings", "Codes & settings"]];
+      main.innerHTML = '<div class="tabs">' + tabs.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (TAB === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + '</div><div id="tab"></div>';
+      Array.prototype.forEach.call(main.querySelectorAll("[data-tab]"), function (b) { b.onclick = function () { TAB = b.getAttribute("data-tab"); render(); }; });
+      ({ tests: renderTests, "new": renderNew, classes: renderClasses, settings: renderSettings })[TAB]();
+      markDirty();
+    }
+    function classNames() { return Object.keys(CFG.classes); }
+    function classBoxes(name, selected) {
+      return '<div class="clsbox">' + classNames().map(function (c) {
+        return '<label><input type="checkbox" data-' + name + '="' + esc(c) + '" ' + (selected.indexOf(c) > -1 ? "checked" : "") + "> " + esc(c) + "</label>";
+      }).join("") + "</div>";
+    }
+
+    /* ---------------- tab: tests ---------------- */
+    function statusChips(id) {
+      var e = eff(id), now = Date.now(), o = Date.parse(e.openFrom || ""), c = Date.parse(e.closeAt || ""), out = "";
+      if (e.hidden) out += '<span class="chip warnc">Hidden from students</span>';
+      else if (!isNaN(o) && o > now) out += '<span class="chip warnc">Opens ' + fmtWita(e.openFrom) + "</span>";
+      else if (!isNaN(c) && c <= now) out += '<span class="chip badc">Closed ' + fmtWita(e.closeAt) + "</span>";
+      else out += '<span class="chip ok">Visible now' + (!isNaN(c) ? " · until " + fmtWita(e.closeAt) : "") + "</span>";
+      var cs = codeState(id);
+      out += cs.kind === "none" ? '<span class="chip">No code</span>' : '<span class="chip">🔑 Code' + (cs.code ? ": " + esc(cs.code) : "") + "</span>";
+      out += '<span class="chip">' + (e.classes.length ? esc(e.classes.join(", ")) : "All classes") + "</span>";
+      return out;
+    }
+    function renderTests() {
+      var el = $("tab");
+      if (!CFG.tests.length) { el.innerHTML = '<div class="card"><p>No tests yet. Make one in <b>New test</b>.</p></div>'; return; }
+      el.innerHTML = '<p class="muted small">Change anything below, then click <b>Save changes</b> at the bottom. Times are WITA. A test with no class ticked is for <b>all classes</b>. Teachers in <i>Guru (uji coba)</i> always see every test.</p>' +
+        CFG.tests.map(function (p, i) {
+          var id = idByPath(p), T = TESTS[id] || { obj: null, err: "File not found on GitHub" }, t = T.obj, e = eff(id), cs = codeState(id);
+          var dr = drafts()[id];
+          var codeHTML = cs.kind === "enc"
+            ? '<div class="muted-box">This test is encrypted: its codes are built into the file. Ask Claude to change them.</div>'
+            : '<div class="codeline"><input type="text" data-code="' + esc(id) + '" placeholder="new code" autocomplete="off">' +
+              '<button class="btn sm" data-setcode="' + esc(id) + '">Set code</button>' +
+              (cs.kind !== "none" ? '<button class="btn ghost sm bad" data-nocode="' + esc(id) + '">No code</button>' : "") +
+              '<span class="muted small">' + (cs.kind === "none" ? "Students start without a code." : cs.code ? "Current code: <b>" + esc(cs.code) + "</b>" : "A code is set (made elsewhere, so it can't be shown).") + "</span></div>";
+          return '<div class="card tcard"><div class="head"><div><h3>' + (i + 1) + ". " + esc(t ? t.title : id) + '</h3><div class="idline">' + esc(p) +
+            (t ? " · " + (t.enc ? (t.count || "?") : (t.sections || []).reduce(function (n, s) { return n + s.questions.length; }, 0)) + " questions" : "") + "</div>" +
+            (T.err ? '<span class="chip badc">' + esc(T.err) + "</span>" : statusChips(id)) + "</div>" +
+            '<div class="row-btns" style="margin:0"><button class="btn ghost sm" data-up="' + i + '" ' + (i === 0 ? "disabled" : "") + '>↑</button><button class="btn ghost sm" data-down="' + i + '" ' + (i === CFG.tests.length - 1 ? "disabled" : "") + '>↓</button>' +
+            (dr ? '<button class="btn ghost sm" data-edit="' + esc(id) + '">Edit questions</button>' : "") +
+            '<button class="btn ghost sm bad" data-remove="' + i + '">Remove</button></div></div>' +
+            (T.err ? "" :
+            '<div class="toggles"><label><input type="checkbox" data-show="' + esc(id) + '" ' + (e.hidden ? "" : "checked") + "> Show to students</label></div>" +
+            '<div class="grid4">' +
+            '<div><label class="field">Opens (WITA)</label><input type="datetime-local" data-open="' + esc(id) + '" value="' + isoToInput(e.openFrom) + '"></div>' +
+            '<div><label class="field">Closes (WITA)</label><input type="datetime-local" data-close="' + esc(id) + '" value="' + isoToInput(e.closeAt) + '"></div>' +
+            '<div><label class="field">Attempts</label><input type="number" min="1" data-att="' + esc(id) + '" value="' + e.attempts + '"></div>' +
+            '<div><label class="field">Minutes</label><input type="number" min="1" data-dur="' + esc(id) + '" value="' + e.duration + '"' + (t && t.enc ? " disabled" : "") + "></div></div>" +
+            '<p class="muted small" style="margin:4px 0 0">Leave Opens empty to show it now; leave Closes empty to keep it open.</p>' +
+            '<label class="field">Classes</label>' + classBoxes("cls-" + i, e.classes) +
+            '<label class="field">Access code</label>' + codeHTML) + "</div>";
+        }).join("");
+      function each(sel, fn) { Array.prototype.forEach.call(el.querySelectorAll(sel), fn); }
+      each("[data-show]", function (x) { x.onchange = function () { setTS(x.getAttribute("data-show"), "hidden", !x.checked); renderTests(); }; });
+      each("[data-open]", function (x) { x.onchange = function () { setTS(x.getAttribute("data-open"), "openFrom", inputToIso(x.value)); renderTests(); }; });
+      each("[data-close]", function (x) { x.onchange = function () { setTS(x.getAttribute("data-close"), "closeAt", inputToIso(x.value)); renderTests(); }; });
+      each("[data-att]", function (x) { x.onchange = function () { var n = Math.max(1, +x.value || 1); setTS(x.getAttribute("data-att"), "attempts", n); }; });
+      each("[data-dur]", function (x) { x.onchange = function () { var n = Math.max(1, +x.value || 1); setTS(x.getAttribute("data-dur"), "duration", n); }; });
+      CFG.tests.forEach(function (p, i) {
+        var id = idByPath(p);
+        each("[data-cls-" + i + "]", function (x) {
+          x.onchange = function () {
+            var sel = []; each("[data-cls-" + i + "]", function (y) { if (y.checked) sel.push(y.getAttribute("data-cls-" + i)); });
+            setTS(id, "classes", sel); renderTests();
+          };
+        });
+      });
+      each("[data-setcode]", function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute("data-setcode"), inp = el.querySelector('[data-code="' + id + '"]'), v = inp.value.trim();
+          if (!v) { inp.focus(); return; }
+          CFG.accessCodes[id] = hiddenCode(v); remember("test:" + id, v.toUpperCase()); markDirty(); renderTests();
+        };
+      });
+      each("[data-nocode]", function (b) { b.onclick = function () { var id = b.getAttribute("data-nocode"); CFG.accessCodes[id] = ""; remember("test:" + id, ""); markDirty(); renderTests(); }; });
+      each("[data-up]", function (b) { b.onclick = function () { var i = +b.getAttribute("data-up"); move(i, i - 1); }; });
+      each("[data-down]", function (b) { b.onclick = function () { var i = +b.getAttribute("data-down"); move(i, i + 1); }; });
+      each("[data-remove]", function (b) {
+        b.onclick = function () {
+          var i = +b.getAttribute("data-remove"), p = CFG.tests[i];
+          if (!confirm("Remove \"" + p + "\" from the student list?\n\nThe file stays on GitHub, and students' past scores stay in your Sheet.")) return;
+          CFG.tests.splice(i, 1); markDirty(); renderTests();
+        };
+      });
+      each("[data-edit]", function (b) { b.onclick = function () { startEdit(b.getAttribute("data-edit")); }; });
+      function move(a, z) { var t = CFG.tests[a]; CFG.tests[a] = CFG.tests[z]; CFG.tests[z] = t; markDirty(); renderTests(); }
+    }
+
+    /* ---------------- tab: classes ---------------- */
+    function renderClasses() {
+      var el = $("tab");
+      el.innerHTML = '<div class="card"><h2>Classes and students</h2><p class="muted small">One name per line. You can paste a column from Excel or Google Sheets. Students pick their class and name from these lists.</p>' +
+        classNames().map(function (c, i) {
+          return '<div class="clsrow"><div class="top"><input type="text" data-cname="' + i + '" value="' + esc(c) + '"><span class="muted small">' + CFG.classes[c].length + ' students</span>' +
+            '<button class="btn ghost sm bad" data-cdel="' + i + '">Delete class</button></div>' +
+            '<textarea data-cnames="' + i + '" style="margin-top:8px">' + esc(CFG.classes[c].join("\n")) + "</textarea></div>";
+        }).join("") +
+        '<div class="row-btns"><input type="text" id="newcls" placeholder="New class name, e.g. XII Paket B" style="max-width:320px"><button class="btn" id="addcls">Add class</button></div></div>' +
+        '<div class="card"><h2>Teachers</h2><p class="muted small">These names can take every test as often as they like and also see hidden tests and tests that haven\'t opened yet. One name per line; the name must also be in a class above.</p>' +
+        '<textarea id="unl">' + esc(CFG.unlimitedAttemptsFor.join("\n")) + "</textarea></div>";
+      var keys = classNames();
+      Array.prototype.forEach.call(el.querySelectorAll("[data-cnames]"), function (ta) {
+        ta.oninput = function () {
+          CFG.classes[keys[+ta.getAttribute("data-cnames")]] = ta.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); markDirty();
+        };
+        ta.onchange = renderClasses;
+      });
+      Array.prototype.forEach.call(el.querySelectorAll("[data-cname]"), function (inp) {
+        inp.onchange = function () {
+          var old = keys[+inp.getAttribute("data-cname")], nw = inp.value.trim();
+          if (!nw || nw === old) { inp.value = old; return; }
+          if (CFG.classes[nw]) { alert("There is already a class called \"" + nw + "\"."); inp.value = old; return; }
+          renameClass(old, nw); renderClasses();
+        };
+      });
+      Array.prototype.forEach.call(el.querySelectorAll("[data-cdel]"), function (b) {
+        b.onclick = function () {
+          var c = keys[+b.getAttribute("data-cdel")];
+          if (!confirm("Delete the class \"" + c + "\" and its " + CFG.classes[c].length + " names?")) return;
+          deleteClass(c); renderClasses();
+        };
+      });
+      $("addcls").onclick = function () {
+        var n = $("newcls").value.trim(); if (!n) return;
+        if (CFG.classes[n]) { alert("That class already exists."); return; }
+        CFG.classes[n] = []; markDirty(); renderClasses();
+      };
+      $("unl").oninput = function () { CFG.unlimitedAttemptsFor = $("unl").value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); markDirty(); };
+    }
+    function mapTestClasses(fn) { // apply a change to every test's class list (saved as a testSettings override)
+      var emptied = [];
+      Object.keys(TESTS).forEach(function (id) {
+        if (!TESTS[id].obj) return;
+        var before = eff(id).classes; if (!before.length) return;
+        var after = fn(before.slice());
+        if (after.join("\n") !== before.join("\n")) {
+          CFG.testSettings[id] = CFG.testSettings[id] || {};
+          CFG.testSettings[id].classes = after;
+          if (!after.length) { CFG.testSettings[id].hidden = true; emptied.push(TESTS[id].obj.title); }
+        }
+      });
+      return emptied;
+    }
+    function renameClass(old, nw) {
+      var out = {}; classNames().forEach(function (k) { out[k === old ? nw : k] = CFG.classes[k]; }); CFG.classes = out;
+      mapTestClasses(function (l) { return l.map(function (c) { return c === old ? nw : c; }); });
+      markDirty();
+    }
+    function deleteClass(c) {
+      delete CFG.classes[c];
+      var emptied = mapTestClasses(function (l) { return l.filter(function (x) { return x !== c; }); });
+      markDirty();
+      if (emptied.length) alert("These tests were only for \"" + c + "\", so they are now hidden from students:\n\n• " + emptied.join("\n• ") + "\n\nPick new classes for them in the Tests tab.");
+    }
+
+    /* ---------------- tab: codes & settings ---------------- */
+    function pinState(key) {
+      var raw = String(CFG[key] || "").trim();
+      if (!raw) return { set: false };
+      var h = (raw.match(/^hidden:([0-9a-f]{8})$/i) || [])[1];
+      if (!h) return { set: true, code: raw, plain: true };
+      var k = KNOWN[key];
+      return { set: true, code: k && TP.hash(k.toUpperCase()) === h.toLowerCase() ? k : "" };
+    }
+    function renderSettings() {
+      var el = $("tab"), pin = pinState("teacherResetCode"), lock = pinState("lockCode"), ac = CFG.antiCheat;
+      function show(s, offText) { return !s.set ? offText : s.code ? "Current: <b>" + esc(s.code) + "</b>" + (s.plain ? " (readable by anyone in config.js — set it again here to hide it)" : "") : "Set (made elsewhere, so it can't be shown)."; }
+      el.innerHTML =
+        '<div class="card"><h2>Teacher PIN</h2><p class="muted small">Gives a student one more attempt: tap <b>Reopen (teacher)</b> on their device and type it. One PIN for all tests.</p>' +
+        '<p>' + show(pin, "Off — the Reopen button is hidden.") + "</p>" +
+        '<div class="codeline"><input type="text" id="pinNew" placeholder="new PIN" autocomplete="off"><button class="btn sm" id="pinSet">Set PIN</button>' +
+        (pin.set ? '<button class="btn ghost sm bad" id="pinOff">Turn off</button>' : "") + "</div></div>" +
+        '<div class="card"><h2>Lock passcode</h2><p class="muted small">Reopens a test that locked after too many violations. One passcode for all tests.</p>' +
+        '<p>' + show(lock, "Not set — the teacher PIN is used instead.") + "</p>" +
+        '<div class="codeline"><input type="text" id="lockNew" placeholder="new passcode" autocomplete="off"><button class="btn sm" id="lockSet">Set passcode</button>' +
+        (lock.set ? '<button class="btn ghost sm" id="lockOff">Use the teacher PIN instead</button>' : "") + "</div></div>" +
+        '<div class="card"><h2>Leave detection</h2><div class="grid3">' +
+        '<div><label class="field">Lock the test after … violations</label><input type="number" min="1" id="acMax" value="' + (ac.maxViolations || 3) + '"></div>' +
+        '<div><label class="field">Auto-submit after away … minutes (0 = off)</label><input type="number" min="0" id="acAway" value="' + (ac.autoSubmitAwayMinutes == null ? 5 : ac.autoSubmitAwayMinutes) + '"></div>' +
+        '<div><label class="field">Quick reload forgiven within … seconds</label><input type="number" min="0" id="acGrace" value="' + (ac.reloadGraceSeconds == null ? 10 : ac.reloadGraceSeconds) + '"></div></div></div>' +
+        '<div class="card"><h2>Website</h2><div class="grid2">' +
+        '<div><label class="field">Title</label><input type="text" id="sTitle" value="' + esc(CFG.appTitle || "") + '"></div>' +
+        '<div><label class="field">Teacher name (footer)</label><input type="text" id="sTeacher" value="' + esc(CFG.teacher || "") + '"></div></div>' +
+        '<label class="field">Google Form pre-filled link (scores)</label><input type="text" id="sForm" value="' + esc(CFG.googleFormPrefilledLink || "") + '"></div>';
+      $("pinSet").onclick = function () { var v = $("pinNew").value.trim(); if (!v) return $("pinNew").focus(); CFG.teacherResetCode = hiddenCode(v); remember("teacherResetCode", v.toUpperCase()); markDirty(); renderSettings(); };
+      if ($("pinOff")) $("pinOff").onclick = function () { if (!confirm("Turn off the teacher PIN? Students who used up their attempts can't be given another one.")) return; CFG.teacherResetCode = ""; remember("teacherResetCode", ""); markDirty(); renderSettings(); };
+      $("lockSet").onclick = function () { var v = $("lockNew").value.trim(); if (!v) return $("lockNew").focus(); CFG.lockCode = hiddenCode(v); remember("lockCode", v.toUpperCase()); markDirty(); renderSettings(); };
+      if ($("lockOff")) $("lockOff").onclick = function () { CFG.lockCode = ""; remember("lockCode", ""); markDirty(); renderSettings(); };
+      function num(id, key, min) { $(id).onchange = function () { CFG.antiCheat[key] = Math.max(min, +$(id).value || 0); markDirty(); }; }
+      num("acMax", "maxViolations", 1); num("acAway", "autoSubmitAwayMinutes", 0); num("acGrace", "reloadGraceSeconds", 0);
+      $("sTitle").oninput = function () { CFG.appTitle = $("sTitle").value; markDirty(); };
+      $("sTeacher").oninput = function () { CFG.teacher = $("sTeacher").value; markDirty(); };
+      $("sForm").onchange = function () { CFG.googleFormPrefilledLink = $("sForm").value.trim(); markDirty(); };
+    }
+
+    /* ---------------- save config ---------------- */
+    function saveConfig(extraMsg) {
+      var btn = $("save"); btn.disabled = true; btn.textContent = "Saving…";
+      return getFile("config.js").then(function (f) {
+        if (f && f.sha !== CFG_SHA && !confirm("config.js was changed on GitHub after you opened this page (maybe by hand).\n\nOK = save my version anyway (replaces that change)\nCancel = stop, so I can reload the page first")) {
+          throw new Error("cancelled");
+        }
+        var src = configSource(CFG);
+        return putFile("config.js", src, f && f.sha, extraMsg || "Update settings from teacher page").then(function (sha) {
+          CFG_SHA = sha; CFG_SAVED = src; markDirty();
+        });
+      }).then(function () {
+        btn.disabled = false; btn.textContent = "Save changes";
+        toast("Saved ✓ Students see the change in about 1 minute.");
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = "Save changes";
+        if (e.message !== "cancelled") alert("Could not save: " + e.message);
+        throw e;
+      });
+    }
+    $("save").onclick = function () { saveConfig().catch(function () { }); };
+    $("discard").onclick = function () { if (confirm("Throw away all unsaved changes?")) loadAll(); };
+    function toast(t) {
+      var d = document.createElement("div"); d.className = "msg ok"; d.textContent = t;
+      d.style.cssText = "position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.15)";
+      document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4000);
+    }
+
+    /* ---------------- tab: new / edit test ---------------- */
+    function blankEdit() {
+      return { editing: false, title: "", id: "", idTouched: false, description: "", duration: 30, attempts: 1, classes: [], code: "", openFrom: "", closeAt: "",
+        shuffleTexts: true, shuffleOptions: true, showResult: true, showReview: false, src: "" };
+    }
+    function startEdit(id) {
+      var d = drafts()[id]; if (!d) return;
+      EDIT = JSON.parse(JSON.stringify(d)); EDIT.editing = true; EDIT.idTouched = true; EDIT.id = id;
+      var e = eff(id); EDIT.openFrom = e.openFrom; EDIT.closeAt = e.closeAt; EDIT.classes = e.classes; EDIT.attempts = e.attempts; EDIT.duration = e.duration;
+      var cs = codeState(id); EDIT.code = cs.code || ""; EDIT.keepCode = cs.kind === "hidden" && !cs.code;
+      TAB = "new"; render();
+    }
+    function renderNew() {
+      if (!EDIT) EDIT = LS.get("tp_teacher_wip", null) || blankEdit();
+      var E = EDIT, el = $("tab");
+      el.innerHTML =
+        '<div class="card"><h2>' + (E.editing ? "Edit test: " + esc(E.title) : "1. Test settings") + "</h2>" +
+        (E.editing ? '<p class="muted small">Publishing replaces the questions of <b>' + esc(E.id) + '</b>. Students who already took it keep their scores. <a href="#" id="newInstead">Make a new test instead</a></p>' : "") +
+        '<div class="grid2"><div><label class="field">Title (students see this)</label><input type="text" id="nTitle" value="' + esc(E.title) + '" placeholder="e.g. Practice 2 — Inference"></div>' +
+        '<div><label class="field">File name / ID</label><input type="text" id="nId" value="' + esc(E.id) + '" placeholder="auto from title"' + (E.editing ? " disabled" : "") + "></div></div>" +
+        '<label class="field">Short description (optional)</label><input type="text" id="nDesc" value="' + esc(E.description) + '">' +
+        '<div class="grid4"><div><label class="field">Minutes</label><input type="number" min="1" id="nDur" value="' + E.duration + '"></div>' +
+        '<div><label class="field">Attempts</label><input type="number" min="1" id="nAtt" value="' + E.attempts + '"></div>' +
+        '<div><label class="field">Opens (WITA)</label><input type="datetime-local" id="nOpen" value="' + isoToInput(E.openFrom) + '"></div>' +
+        '<div><label class="field">Closes (WITA)</label><input type="datetime-local" id="nClose" value="' + isoToInput(E.closeAt) + '"></div></div>' +
+        '<p class="muted small" style="margin:4px 0 0">Empty Opens = students see it as soon as it is published. Empty Closes = it stays open.</p>' +
+        '<label class="field">Classes (none ticked = all classes)</label>' + classBoxes("ncls", E.classes) +
+        '<label class="field">Access code (optional — students type it to start)</label><input type="text" id="nCode" value="' + esc(E.code) + '" placeholder="' + (E.keepCode ? "(keep the current code)" : "e.g. INFER2 — empty = no code") + '" autocomplete="off" style="max-width:300px">' +
+        '<div class="toggles"><label><input type="checkbox" id="nShT" ' + (E.shuffleTexts ? "checked" : "") + "> Shuffle text order</label>" +
+        '<label><input type="checkbox" id="nShO" ' + (E.shuffleOptions ? "checked" : "") + "> Shuffle options A–E</label>" +
+        '<label><input type="checkbox" id="nShowR" ' + (E.showResult ? "checked" : "") + "> Show score to students</label>" +
+        '<label><input type="checkbox" id="nShowRv" ' + (E.showReview ? "checked" : "") + "> Show correct answers after the test</label></div></div>" +
+        '<div class="card"><h2>2. Questions</h2><details><summary class="small">How to type the questions</summary><pre class="fmt">=== PASSAGE: Text 1\n(paste the reading text — a blank line between paragraphs)\n\n1. What is the passage mainly about?\nA. option\nB. option\nC. option\nD. option\nE. option\nANSWER: B\nTYPE: Main idea\nEXPLANATION: (optional)\n\n2. The underlined word "it" in paragraph 1 refers to ...\n...\n\n=== PASSAGE: Text 2\n...\n\nPut __word__ around a word to underline it, **word** for bold.</pre></details>' +
+        '<textarea id="src" spellcheck="false" placeholder="Paste your questions here…">' + esc(E.src) + "</textarea>" +
+        '<div class="row-btns"><button class="btn" id="nCheck">Check &amp; preview</button>' +
+        '<label class="btn ghost" style="margin:0">Open .txt<input type="file" id="nOpenTxt" accept=".txt" hidden></label>' +
+        '<button class="btn ghost" id="nSaveTxt">Save questions (.txt)</button>' +
+        '<button class="btn ghost bad" id="nClear">Clear form</button></div>' +
+        '<p class="muted small">Your work is kept on this laptop while you type.</p></div>' +
+        '<div class="card" id="nOut" hidden><h2>3. Preview &amp; publish</h2><div id="nRes"></div></div>';
+
+      function grab() {
+        E.title = $("nTitle").value; if (!E.editing) { E.id = $("nId").value; }
+        E.description = $("nDesc").value; E.duration = Math.max(1, +$("nDur").value || 30); E.attempts = Math.max(1, +$("nAtt").value || 1);
+        E.openFrom = inputToIso($("nOpen").value); E.closeAt = inputToIso($("nClose").value);
+        E.classes = []; Array.prototype.forEach.call(el.querySelectorAll("[data-ncls]"), function (x) { if (x.checked) E.classes.push(x.getAttribute("data-ncls")); });
+        E.code = $("nCode").value.trim();
+        E.shuffleTexts = $("nShT").checked; E.shuffleOptions = $("nShO").checked; E.showResult = $("nShowR").checked; E.showReview = $("nShowRv").checked;
+        E.src = $("src").value;
+        LS.set("tp_teacher_wip", E);
+      }
+      el.oninput = el.onchange = function (ev) {
+        if (ev.target.id === "nOpenTxt") return;
+        if (ev.target.id === "nId") E.idTouched = true;
+        grab();
+        if (ev.target.id === "nTitle" && !E.idTouched && !E.editing) { E.id = TP.slug(E.title); $("nId").value = E.id; LS.set("tp_teacher_wip", E); }
+      };
+      if ($("newInstead")) $("newInstead").onclick = function (e) { e.preventDefault(); EDIT = blankEdit(); LS.del("tp_teacher_wip"); render(); };
+      $("nClear").onclick = function () { if (!confirm("Clear the whole form?")) return; EDIT = blankEdit(); LS.del("tp_teacher_wip"); render(); };
+      $("nSaveTxt").onclick = function () { grab(); download((TP.slug(E.id || E.title)) + ".txt", "#SETTINGS " + JSON.stringify(metaOf(E)) + "\n" + E.src); };
+      $("nOpenTxt").onchange = function (ev) {
+        var f = ev.target.files[0]; if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          var text = String(r.result), m = text.match(/^#SETTINGS (.+)\n/);
+          if (m) {
+            try {
+              var s = JSON.parse(m[1]);
+              ["title", "description", "duration", "attempts", "shuffleTexts", "shuffleOptions", "showResult", "showReview", "code", "classes", "openFrom", "closeAt"].forEach(function (k) { if (s[k] != null) E[k] = s[k]; });
+              if (s.id && !E.editing) { E.id = s.id; E.idTouched = true; }
+            } catch (e) { }
+            text = text.slice(m[0].length);
+          }
+          E.src = text; LS.set("tp_teacher_wip", E); renderNew();
+        };
+        r.readAsText(f); ev.target.value = "";
+      };
+      $("nCheck").onclick = function () { grab(); preview(); };
+    }
+    function metaOf(E) {
+      return { id: TP.slug(E.id || E.title), title: E.title.trim() || "Untitled test", description: E.description.trim(), duration: E.duration, maxLeaves: Number(CFG.antiCheat.maxViolations) || 3,
+        attempts: E.attempts, code: "", classes: E.classes, shuffleTexts: E.shuffleTexts, shuffleOptions: E.shuffleOptions, showResult: E.showResult };
+    }
+    function preview() {
+      var E = EDIT, p = TP.parseText(E.src), m = metaOf(E), html = "", body = "", n = 0, types = {};
+      $("nOut").hidden = false;
+      var problems = p.errors.slice();
+      if (!E.title.trim()) problems.unshift("Type a title.");
+      if (!E.editing && TESTS[m.id]) problems.unshift("A test with the ID \"" + m.id + "\" already exists. Change the ID (or use Edit questions on that test).");
+      var o = Date.parse(E.openFrom || ""), c = Date.parse(E.closeAt || "");
+      if (!isNaN(o) && !isNaN(c) && c <= o) problems.unshift("Closes must be after Opens.");
+      if (problems.length) html += '<div class="errs"><b>Please fix these first:</b><ul>' + problems.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul></div>";
+      p.sections.forEach(function (s, si) {
+        body += '<div class="pv-sec"><h4>' + esc(s.title || ("Text " + (si + 1))) + " · " + s.questions.length + " questions</h4>" + (s.passage ? '<div class="pv-pass">' + TP.passageHTML(s.passage) + "</div>" : "");
+        s.questions.forEach(function (qq) {
+          n++; var ty = qq.t || "General"; types[ty] = (types[ty] || 0) + 1;
+          body += '<div class="pv-q"><b>' + n + ".</b> " + TP.inline(qq.q).replace(/\n/g, "<br>") + '<span class="tag">' + esc(ty) + "</span><ol>" +
+            qq.o.map(function (op, i) { return '<li class="' + (i === qq.a ? "k" : "") + '">' + TP.inline(op) + "</li>"; }).join("") + "</ol></div>";
+        });
+        body += "</div>";
+      });
+      html += "<p><b>" + n + "</b> questions · " + E.duration + " minutes · " + (E.classes.length ? esc(E.classes.join(", ")) : "all classes") +
+        " · " + (E.openFrom ? "opens " + fmtWita(E.openFrom) : "visible as soon as published") + (E.closeAt ? " · closes " + fmtWita(E.closeAt) : "") +
+        " · " + (E.code ? "code <b>" + esc(E.code.toUpperCase()) + "</b>" : E.keepCode ? "current code kept" : "no code") + "</p>";
+      if (!problems.length) {
+        html += '<div class="row-btns"><button class="btn ok" id="nPub">' + (E.editing ? "Publish changes" : "Publish to students") + '</button><button class="btn ghost" id="nKey">⬇ Answer key (teacher only)</button></div>' +
+          (DIRTY ? '<p class="muted small">Your other unsaved changes will be saved at the same time.</p>' : "") + '<div id="nMsg"></div>';
+      }
+      $("nRes").innerHTML = html + body;
+      if (!problems.length) {
+        $("nKey").onclick = function () { download("answer-key-" + m.id + ".html", TP.answerKeyHTML(m, p, CFG.teacher || ""), "text/html"); };
+        $("nPub").onclick = function () { publish(p, m); };
+      }
+      $("nOut").scrollIntoView({ behavior: "smooth" });
+    }
+    function publish(parsed, m) {
+      var E = EDIT, path = "tests/" + m.id + ".js", btn = $("nPub");
+      btn.disabled = true; btn.textContent = "Publishing…";
+      var obj = TP.buildTestObject(m, parsed);
+      obj.showReview = !!E.showReview;
+      var src = TP.testFileSource(obj);
+      getFile(path).then(function (f) {
+        if (f && !E.editing && !confirm("A file " + path + " already exists on GitHub. Replace it?")) throw new Error("cancelled");
+        return putFile(path, src, f && f.sha, (E.editing ? "Update test " : "Add test ") + m.id + " from teacher page");
+      }).then(function (sha) {
+        TESTS[m.id] = { path: path, obj: obj, sha: sha, err: "" };
+        if (CFG.tests.indexOf(path) < 0) CFG.tests.push(path);
+        CFG.testSettings[m.id] = { openFrom: E.openFrom, closeAt: E.closeAt, classes: E.classes, hidden: (CFG.testSettings[m.id] || {}).hidden === true, attempts: E.attempts, duration: E.duration };
+        if (E.code) { CFG.accessCodes[m.id] = hiddenCode(E.code); remember("test:" + m.id, E.code.toUpperCase()); }
+        else if (!E.keepCode) { CFG.accessCodes[m.id] = ""; remember("test:" + m.id, ""); }
+        saveDraft(m.id, { title: E.title, description: E.description, duration: E.duration, attempts: E.attempts, shuffleTexts: E.shuffleTexts, shuffleOptions: E.shuffleOptions,
+          showResult: E.showResult, showReview: E.showReview, src: E.src });
+        markDirty();
+        return saveConfig((E.editing ? "Update " : "Publish ") + m.id + " from teacher page");
+      }).then(function () {
+        LS.del("tp_teacher_wip"); EDIT = blankEdit(); TAB = "tests"; render();
+        toast("Published ✓ \"" + m.title + "\" — students see it in about 1 minute" + (CFG.testSettings[m.id] && CFG.testSettings[m.id].openFrom ? " (from its opening time)." : "."));
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = E.editing ? "Publish changes" : "Publish to students";
+        if (e.message !== "cancelled") $("nMsg").innerHTML = '<div class="msg bad">Could not publish: ' + esc(e.message) + "</div>";
+      });
+    }
+    function download(name, text, type) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: type || "text/plain" }));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+
+    /* ---------------- start ---------------- */
+    GH = LS.get("tp_teacher_gh", null) || SS.get("tp_teacher_gh");
+    if (GH && GH.token) loadAll(); else renderConnect();
+  })();
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* UTBK-style test platform — student side. */
 (function () {
   "use strict";
-  var APP_VERSION = "20 Nov · EN · lock x3 · 5 min"; // shown in the footer: check this to see which version is live
+  var APP_VERSION = "28 Nov · teacher page"; // shown in the footer: check this to see which version is live
   var C = window.APP_CONFIG || {};
   var TP = window.TP;
   var TESTS = [];
@@ -60,6 +60,11 @@
   /* ---------------- opening date + locked (encrypted) tests ---------------- */
   function openTime(t) { var ms = t.openFrom ? Date.parse(t.openFrom) : 0; return isNaN(ms) ? 0 : ms; }
   function notYetOpen(t) { return openTime(t) > Date.now(); }
+  function closeTime(t) { var ms = t.closeAt ? Date.parse(t.closeAt) : 0; return isNaN(ms) ? 0 : ms; }
+  function isClosed(t) { var ms = closeTime(t); return ms > 0 && Date.now() >= ms; }
+  function hiddenFor(t, st) { // not shown to this student now (hidden, not yet open, or closed); teachers (unlimited) still see it
+    return !isUnlimited(st) && (t.open === false || notYetOpen(t) || isClosed(t));
+  }
   function fmtDate(ms) {
     var d = new Date(ms), mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return d.getDate() + " " + mo[d.getMonth()] + " " + d.getFullYear() + ", " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
@@ -107,6 +112,15 @@
 
   /* ---------------- test prep ---------------- */
   function prep(t) {
+    /* settings saved from teacher.html (config.js → testSettings) win over the test file */
+    var o = (C.testSettings || {})[t.id];
+    if (o) {
+      ["openFrom", "closeAt"].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(o, k)) t[k] = o[k] || ""; });
+      if (Array.isArray(o.classes)) t.classes = o.classes;
+      if (typeof o.hidden === "boolean") t.open = !o.hidden;
+      if (Number(o.attempts) > 0) t.attempts = Number(o.attempts);
+      if (Number(o.duration) > 0) t.duration = Number(o.duration);
+    }
     t.duration = Number(t.duration) || 30;
     t.maxLeaves = Number((C.antiCheat || {}).maxViolations) || Number(t.maxLeaves) || 3;
     t.attempts = Number(t.attempts) || 1;
@@ -301,8 +315,8 @@
     var st = LS.get("tp_student", null);
     if (!st) return renderLogin();
     var visible = TESTS.filter(function (t) {
-      return t.open !== false && (!t.classes || !t.classes.length || t.classes.indexOf(st.kelas) > -1) &&
-        (!notYetOpen(t) || isUnlimited(st)); // students don't see it before its opening date
+      return (!t.classes || !t.classes.length || t.classes.indexOf(st.kelas) > -1 || isUnlimited(st)) &&
+        !hiddenFor(t, st); // students don't see it when hidden, before its opening time or after its closing time
     });
     var cards = visible.map(function (t) {
       var done = attemptsOf(t, st);
@@ -324,7 +338,10 @@
         (t.description ? '<div class="muted small">' + TP.esc(t.description) + "</div>" : "") +
         '<div class="chips"><span class="chip">' + t._count + ' questions</span><span class="chip">' + t.duration +
         " minutes</span>" + (codeFor(t) ? '<span class="chip">code needed</span>' : "") +
-        (notYetOpen(t) ? '<span class="chip warnc">Teacher only · opens for students ' + fmtDate(openTime(t)) + "</span>" : "") + status + "</div></div>" +
+        (t.open === false ? '<span class="chip warnc">Teacher only · hidden from students</span>'
+          : notYetOpen(t) ? '<span class="chip warnc">Teacher only · opens for students ' + fmtDate(openTime(t)) + "</span>"
+          : isClosed(t) ? '<span class="chip warnc">Teacher only · closed ' + fmtDate(closeTime(t)) + "</span>"
+          : closeTime(t) ? '<span class="chip">Open until ' + fmtDate(closeTime(t)) + "</span>" : "") + status + "</div></div>" +
         '<div class="card-actions">' + revBtn +
         (left > 0 ? '<button class="btn" data-id="' + TP.esc(t.id) + '">' + (done.length ? "Try again" : "Start") + "</button>"
           : '<div style="text-align:right"><span class="chip closed">No attempts left</span>' +
@@ -351,7 +368,7 @@
 
   function renderRules(t) {
     var st = LS.get("tp_student", null);
-    if (lockOf(t, st) || (notYetOpen(t) && !isUnlimited(st))) return renderHome();
+    if (lockOf(t, st) || hiddenFor(t, st)) return renderHome();
     app.innerHTML = topbar(st) + '<div class="page"><div class="card"><h2>' + TP.esc(t.title) + "</h2>" +
       '<div class="chips"><span class="chip">' + t._count + ' questions</span><span class="chip">' + t.duration + " minutes</span></div>" +
       '<h3 style="margin:20px 0 4px;font-size:16px">Rules</h3><ul class="rules">' +

@@ -140,3 +140,13 @@ To hide a test without deleting it, remove its line from `config.js`.
 - Answer keys in the test files are encoded, not readable as plain letters. Explanations are never uploaded. ASAS 26/27 goes further: its questions and key are encrypted with the access code.
 - The opening date uses the clock of the student's device. A student who changes their device date could see the ASAS card early, but still can't open it without the code.
 - If the internet drops when a student submits, the score is saved on the device and sent automatically the next time the page is opened with internet.
+
+## Teacher page (teacher.html) — the easy way to change settings
+Open **`https://<your site>/teacher.html`** and sign in once with a GitHub key (the page shows how to make one: Fine-grained token → only the UTBK-XII repository → Contents: Read and write). The key stays on your laptop.
+
+- **Tests:** for every test — show/hide, opening and closing time (WITA), classes, attempts, minutes, its own access code, and the order. Click **Save changes**; students see it in about 1 minute.
+- **New test:** type or paste questions (same format as maker.html), set code, time and classes, **Check & preview**, then **Publish to students**. No downloading or uploading. Tests made here can be edited later from the same laptop (**Edit questions**).
+- **Classes:** add, rename or delete classes and paste student names. Renaming a class updates every test that used it.
+- **Codes & settings:** teacher PIN, lock passcode, leave detection, Google Form link.
+
+Codes you type on the teacher page are shown again on that laptop only; in `config.js` they are scrambled. The ASAS test's codes are built into its encrypted file, so change those with Claude. Settings from the teacher page are stored in `config.js` → `testSettings` and win over the values inside the test files. Teachers (names in *unlimited attempts*) see every test, including hidden, closed and not-yet-open ones.
