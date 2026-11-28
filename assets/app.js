@@ -1,7 +1,7 @@
 /* UTBK-style test platform — student side. */
 (function () {
   "use strict";
-  var APP_VERSION = "28 Nov · teacher page"; // shown in the footer: check this to see which version is live
+  var APP_VERSION = "28 Nov · teacher page · question types"; // shown in the footer: check this to see which version is live
   var C = window.APP_CONFIG || {};
   var TP = window.TP;
   var TESTS = [];
@@ -62,6 +62,13 @@
   function notYetOpen(t) { return openTime(t) > Date.now(); }
   function closeTime(t) { var ms = t.closeAt ? Date.parse(t.closeAt) : 0; return isNaN(ms) ? 0 : ms; }
   function isClosed(t) { var ms = closeTime(t); return ms > 0 && Date.now() >= ms; }
+  /* what students see after the test: "none", "answers" (correct answers only) or "explain" (answers + explanations) */
+  function reviewMode(t) {
+    var m = t.review;
+    if (m !== "none" && m !== "answers" && m !== "explain") m = t.showReview ? (t.rv ? "explain" : "answers") : "none";
+    if (m === "explain" && !t.rv) m = "answers"; // no explanations in this file
+    return m;
+  }
   function hiddenFor(t, st) { // not shown to this student now (hidden, not yet open, or closed); teachers (unlimited) still see it
     return !isUnlimited(st) && (t.open === false || notYetOpen(t) || isClosed(t));
   }
@@ -120,6 +127,7 @@
       if (typeof o.hidden === "boolean") t.open = !o.hidden;
       if (Number(o.attempts) > 0) t.attempts = Number(o.attempts);
       if (Number(o.duration) > 0) t.duration = Number(o.duration);
+      if (o.review === "none" || o.review === "answers" || o.review === "explain") t.review = o.review;
     }
     t.duration = Number(t.duration) || 30;
     t.maxLeaves = Number((C.antiCheat || {}).maxViolations) || Number(t.maxLeaves) || 3;
@@ -141,11 +149,17 @@
   /* question kinds: "mc" (A–E, default), "table" (one choice per row), "short" (typed answer),
      "multi" (choose all correct), "match" (a letter for each row), "essay" (written, marked by the teacher) */
   function kindOf(q) { return q.kind || "mc"; }
+  function keysOf(t) { // answer key; matching / arrange keys are stored with their question
+    if (t._keys) return t._keys;
+    var k = TP.decodeKey(t.key, t.id);
+    (t._flat || []).forEach(function (f) { var q = Q(t, f.g); if (q.mk) k[f.g] = TP.decodeKey(q.mk, t.id + "|" + f.g); });
+    return k;
+  }
   function isAnswered(q, a) {
     if (a == null) return false;
     var k = kindOf(q);
     if (k === "table" || k === "match") return a.some(function (x) { return x != null; });
-    if (k === "multi") return a.length > 0;
+    if (k === "multi" || k === "order") return a.length > 0;
     if (k === "short" || k === "essay") return String(a).trim() !== "";
     return true;
   }
@@ -164,9 +178,10 @@
       for (var mr = 0; mr < q.rows.length; mr++) if (a[mr] !== keyVal[mr]) return false;
       return true;
     }
+    if (k === "order") return Array.isArray(keyVal) && a.length === keyVal.length && a.every(function (v, i) { return v === keyVal[i]; });
     if (k === "short") return Array.isArray(keyVal)
       ? keyVal.some(function (x) { return TP.normShort(x) === TP.normShort(a); })
-      : TP.shortHash(a, t.id) === q.h;
+      : [].concat(q.h).indexOf(TP.shortHash(a, t.id)) > -1;
     return a === keyVal;
   }
   function answerCode(q, a) { // short form for the results sheet
@@ -177,6 +192,7 @@
     if (k === "multi") return "{" + a.slice().sort().map(function (i) { return TP.LETTERS[i]; }).join("") + "}";
     if (k === "match") return "[" + q.rows.map(function (_, r) { return a[r] == null ? "-" : TP.LETTERS[a[r]]; }).join("") + "]";
     if (k === "essay") return "ESAI";
+    if (k === "order") return "(" + a.map(function (i) { return TP.LETTERS[i]; }).join("") + ")"; // letters as the teacher wrote them
     return TP.LETTERS[a];
   }
 
@@ -324,7 +340,7 @@
       var last = done[done.length - 1];
       var status = "";
       if (done.length) status = '<span class="chip ok">Done' + (t.showResult !== false && last ? " · score " + last.score : "") + "</span>";
-      var revBtn = (last && last.rev && (t.rv || (t.enc && t.sections))) ? '<button class="btn ghost" data-rev="' + TP.esc(t.id) + '">' + (t.rv ? "Explanations" : "Correct answers") + "</button>" : "";
+      var revBtn = (last && last.rev && t.sections && reviewMode(t) !== "none") ? '<button class="btn ghost" data-rev="' + TP.esc(t.id) + '">' + (reviewMode(t) === "explain" ? "Explanations" : "Correct answers") + "</button>" : "";
       var lock = lockOf(t, st), best = bestScore(t, st);
       if (t.passScore && done.length) status = best >= t.passScore
         ? '<span class="chip ok">Passed ✓ · best score ' + best + "</span>"
@@ -542,7 +558,7 @@
 
     var order = seq();
     if (T.sections.every(function (s) { return !(s.passage && s.passage.trim()); })) document.querySelector(".cbt").classList.add("no-passage");
-    var IF = !!T.instantFeedback, KEY = IF ? TP.decodeKey(T.key, T.id) : null, NOTES = [];
+    var IF = !!T.instantFeedback, KEY = IF ? keysOf(T) : null, NOTES = [];
     if (IF && T.rv) { try { NOTES = JSON.parse(TP.decodeText(T.rv, T.id)); } catch (e) { NOTES = []; } }
     var grid = document.getElementById("qgrid");
     grid.innerHTML = order.map(function (g, i) { return '<button class="qn" data-p="' + i + '">' + (i + 1) + "</button>"; }).join("");
@@ -627,6 +643,16 @@
             document.getElementById("clear").style.visibility = S.answers[g] == null ? "hidden" : "visible";
           };
         });
+      } else if (kind === "order") {
+        var placed = Array.isArray(a) ? a : [], oo2 = S.optOrder[g];
+        optsEl.innerHTML = '<p class="muted small" style="margin:0 0 8px">Tap the parts in the <b>correct order</b>. Tap a numbered part again to take it out.</p>' +
+          '<div class="ord-list">' + (placed.length ? placed.map(function (orig, i) {
+            return '<button class="opt sel" data-ox="' + i + '"><span class="L">' + (i + 1) + "</span><span>" + TP.inline(q.o[orig]) + "</span></button>";
+          }).join("") : '<div class="muted small" style="padding:10px;border:1px dashed #c9d0db;border-radius:8px">Your order will appear here.</div>') + "</div>" +
+          (placed.length < q.o.length ? '<p class="muted small" style="margin:12px 0 6px">Not placed yet:</p>' : "") +
+          oo2.filter(function (orig) { return placed.indexOf(orig) < 0; }).map(function (orig) {
+            return '<button class="opt" data-oi="' + orig + '"><span class="L">+</span><span>' + TP.inline(q.o[orig]) + "</span></button>";
+          }).join("");
       } else if (kind === "essay") {
         optsEl.innerHTML = '<textarea class="essay-in" id="essayIn" spellcheck="false" placeholder="Write your answer here">' + TP.esc(a || "") + "</textarea>" +
           '<p class="muted small" id="wc"></p>';
@@ -643,7 +669,7 @@
         };
       } else if (kind === "short") {
         optsEl.innerHTML = '<input type="text" class="short-in" id="shortIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer here" value="' + TP.esc(a || "") + '">' +
-          '<p class="muted small">Type one word. Capital letters do not matter.</p>';
+          '<p class="muted small">' + (q.hint ? TP.esc(q.hint) : "Type your answer. Capital letters do not matter.") + "</p>";
         var inp = document.getElementById("shortIn");
         inp.onfocus = function () { setTimeout(function () { inp.scrollIntoView({ block: "center" }); }, 350); };
         inp.oninput = function () {
@@ -672,6 +698,13 @@
         var q = Q(T, g), cur = Array.isArray(S.answers[g]) ? S.answers[g].slice() : q.rows.map(function () { return null; });
         cur[+t.getAttribute("data-r")] = +t.getAttribute("data-c");
         S.answers[g] = cur;
+        save(); paintQuestion(); paintGrid(); return;
+      }
+      var oi = e.target.closest("[data-oi]"), ox = e.target.closest("[data-ox]");
+      if (oi || ox) {
+        var pl = Array.isArray(S.answers[g]) ? S.answers[g].slice() : [];
+        if (oi) pl.push(+oi.getAttribute("data-oi")); else pl.splice(+ox.getAttribute("data-ox"), 1);
+        if (pl.length) S.answers[g] = pl; else delete S.answers[g];
         save(); paintQuestion(); paintGrid(); return;
       }
       var mb = e.target.closest("[data-m]");
@@ -917,7 +950,7 @@
   /* ---------------- submit + send ---------------- */
   function fmtDur(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + "m " + ("0" + (s % 60)).slice(-2) + "s"; }
   function grade(t, s) {
-    var key = t._keys || TP.decodeKey(t.key, t.id), correct = 0, total = 0, types = {}, ans = [], essays = [];
+    var key = keysOf(t), correct = 0, total = 0, types = {}, ans = [], essays = [];
     t._flat.forEach(function (f) {
       var q = Q(t, f.g), ty = q.t || "General", a = s.answers[f.g];
       if (kindOf(q) === "essay") { // not auto-scored: the full text goes to the teacher
@@ -958,7 +991,7 @@
     };
     var done = attemptsOf(t, s);
     var rec = { score: r.score, correct: r.correct, total: r.total, at: s.finishedAt };
-    if (t.showReview && (t.rv || t.enc)) rec.rev = { answers: s.answers, optOrder: s.optOrder, secOrder: s.secOrder };
+    rec.rev = { answers: s.answers, optOrder: s.optOrder, secOrder: s.secOrder };
     done.push(rec);
     LS.set(doneKey(t.id, s), done);
     LS.del(stateKey(t.id, s));
@@ -1025,7 +1058,7 @@
       body = "<p>Your answers have been submitted. Your teacher will announce the results.</p>";
     }
     app.innerHTML = topbar(st) + '<div class="page"><div class="card"><h2>' + TP.esc(t.title) + "</h2>" + body + sendMsg +
-      (rec && rec.rev ? '<button class="btn ok block" id="rev">' + (t.rv ? "See explanations" : "See the correct answers") + '</button><div style="height:10px"></div>' : "") +
+      (rec && rec.rev && reviewMode(t) !== "none" ? '<button class="btn ok block" id="rev">' + (reviewMode(t) === "explain" ? "See explanations" : "See the correct answers") + '</button><div style="height:10px"></div>' : "") +
       '<button class="btn block" id="home">Back to tests</button></div>' + footer() + "</div>";
     var rb = document.getElementById("rev"); if (rb) rb.onclick = function () { renderReview(t, rec); };
     var chg = document.getElementById("chg"); if (chg) chg.onclick = function (e) { e.preventDefault(); LS.del("tp_student"); renderLogin(); };
@@ -1037,7 +1070,9 @@
   var inReview = false;
   function renderReview(t, rec) {
     inReview = true;
-    var st = LS.get("tp_student", null), rv = rec.rev, key = t._keys || TP.decodeKey(t.key, t.id), notes = [];
+    var st = LS.get("tp_student", null), rv = rec.rev, key = keysOf(t), notes = [];
+    if (reviewMode(t) === "none") return renderHome();
+    var explain = reviewMode(t) === "explain";
     if (t.rv) { try { notes = JSON.parse(TP.decodeText(t.rv, t.id)); } catch (e) { notes = []; } }
     var secOrder = rv.secOrder || t.sections.map(function (_, i) { return i; });
     var n = 0, chips = "", items = "";
@@ -1074,6 +1109,13 @@
               var mine = a && a[r] != null ? q.cols[a[r]] : "—", right = q.cols[(key[g] >> r) & 1], hit = a && a[r] === ((key[g] >> r) & 1);
               return "<tr><td>" + TP.inline(row) + '</td><td class="' + (hit ? "good" : "bad") + '">' + TP.esc(mine) + "</td><td>" + TP.esc(right) + "</td></tr>";
             }).join("") + "</table>";
+        } else if (kind === "order") {
+          var mineO = Array.isArray(a) ? a : [], keyO = key[g] || [];
+          body = '<table class="qtable rtable"><tr><th>#</th><th>Your order</th><th>Correct order</th></tr>' +
+            keyO.map(function (orig, i) {
+              var hit = mineO[i] === orig;
+              return "<tr><td>" + (i + 1) + '</td><td class="' + (hit ? "good" : "bad") + '">' + (mineO[i] != null ? TP.inline(q.o[mineO[i]]) : "—") + "</td><td>" + TP.inline(q.o[orig]) + "</td></tr>";
+            }).join("") + "</table>";
         } else if (kind === "short") {
           body = '<div class="ropt ' + (ok ? "mine good" : "mine bad") + '"><span class="tag">Your answer</span> ' + (isAnswered(q, a) ? TP.esc(a) : "<i>(empty)</i>") + "</div>" +
             (ok ? "" : '<div class="ropt right"><span class="tag">Key</span> ' + TP.esc(note.a || (Array.isArray(key[g]) ? key[g].join(" / ") : "")) + "</div>");
@@ -1089,13 +1131,13 @@
         block += '<div class="ritem" id="rq' + n + '"><div class="rhead"><b>Question ' + n + '</b><span class="rbadge ' + (essay ? "" : ok ? "good" : "bad") + '">' +
           (essay ? "Marked by teacher" : ok ? "✓ Correct" : "✗ Wrong") + "</span>" + (q.t ? '<span class="muted small">' + TP.esc(q.t) + "</span>" : "") + "</div>" +
           '<div class="qtext">' + TP.inline(q.q).replace(/\n/g, "<br>") + "</div>" + body +
-          (note.e ? '<div class="rnote"><b>Explanation:</b> ' + TP.inline(note.e) + "</div>" : "") + "</div>";
+          (explain && note.e ? '<div class="rnote"><b>Explanation:</b> ' + TP.inline(note.e) + "</div>" : "") + "</div>";
       });
       items += '<div class="card rsec"><h3>Text ' + (di + 1) + (first === n ? " · Question " + n : " · Questions " + first + "–" + n) + "</h3>" +
         (sec.passage && sec.passage.trim() ? '<details class="rpass"><summary>Show the text</summary><div class="passage">' + TP.passageHTML(sec.passage) + "</div></details>" : "") +
         block + "</div>";
     });
-    app.innerHTML = topbar(st) + '<div class="page"><div class="card"><h2>' + (t.rv ? "Explanations" : "Correct answers") + " — " + TP.esc(t.title) + "</h2>" +
+    app.innerHTML = topbar(st) + '<div class="page"><div class="card"><h2>' + (explain ? "Explanations" : "Correct answers") + " — " + TP.esc(t.title) + "</h2>" +
       "<p>Score <b>" + rec.score + "</b> · <b>" + rec.correct + "</b> of " + rec.total + " correct</p>" +
       '<p class="muted small">Tap a number to jump to that question. Green = correct, red = wrong. Numbers follow the order you saw in the test.</p>' +
       '<div class="rchips">' + chips + "</div></div>" + items +

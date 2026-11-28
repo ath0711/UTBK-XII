@@ -10,7 +10,7 @@
     .page { max-width: 980px; }
     textarea { width: 100%; min-height: 120px; padding: 10px 12px; border: 1px solid #c9d0db; border-radius: 8px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
     textarea#src { min-height: 340px; }
-    input[type=number], input[type=datetime-local], input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid #c9d0db; border-radius: 8px; font: inherit; background: #fff; }
+    select, input[type=number], input[type=datetime-local], input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid #c9d0db; border-radius: 8px; font: inherit; background: #fff; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
     .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; }
     .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; }
@@ -223,8 +223,22 @@
         classes: Array.isArray(o.classes) ? o.classes : (f.classes || []),
         hidden: typeof o.hidden === "boolean" ? o.hidden : f.open === false,
         attempts: Number(o.attempts) > 0 ? Number(o.attempts) : (Number(f.attempts) || 1),
-        duration: Number(o.duration) > 0 ? Number(o.duration) : (Number(f.duration) || 30)
+        duration: Number(o.duration) > 0 ? Number(o.duration) : (Number(f.duration) || 30),
+        review: reviewOf(f, o)
       };
+    }
+    function reviewOf(f, o) { // same rule as the student page
+      var m = (o && o.review) || f.review;
+      if (m !== "none" && m !== "answers" && m !== "explain") m = f.showReview ? (f.rv ? "explain" : "answers") : "none";
+      if (m === "explain" && !f.rv) m = "answers";
+      return m;
+    }
+    var REVIEW_LABELS = { none: "Nothing (score only)", answers: "Correct answers only", explain: "Correct answers + explanations" };
+    function reviewSelect(attr, val, hasExplain) {
+      return '<select ' + attr + '>' + ["none", "answers", "explain"].map(function (k) {
+        var off = k === "explain" && !hasExplain;
+        return '<option value="' + k + '"' + (val === k ? " selected" : "") + (off ? " disabled" : "") + ">" + REVIEW_LABELS[k] + (off ? " (this test has no explanations)" : "") + "</option>";
+      }).join("") + "</select>";
     }
     function setTS(id, key, val) {
       CFG.testSettings[id] = CFG.testSettings[id] || {};
@@ -339,6 +353,7 @@
       var cs = codeState(id);
       out += cs.kind === "none" ? '<span class="chip">No code</span>' : '<span class="chip">🔑 Code' + (cs.code ? ": " + esc(cs.code) : "") + "</span>";
       out += '<span class="chip">' + (e.classes.length ? esc(e.classes.join(", ")) : "All classes") + "</span>";
+      out += '<span class="chip">After test: ' + { none: "score only", answers: "answers", explain: "answers + explanations" }[e.review] + "</span>";
       return out;
     }
     function renderTests() {
@@ -359,7 +374,8 @@
             (T.err ? '<span class="chip badc">' + esc(T.err) + "</span>" : statusChips(id)) + "</div>" +
             '<div class="row-btns" style="margin:0"><button class="btn ghost sm" data-up="' + i + '" ' + (i === 0 ? "disabled" : "") + '>↑</button><button class="btn ghost sm" data-down="' + i + '" ' + (i === CFG.tests.length - 1 ? "disabled" : "") + '>↓</button>' +
             (dr ? '<button class="btn ghost sm" data-edit="' + esc(id) + '">Edit questions</button>' : "") +
-            '<button class="btn ghost sm bad" data-remove="' + i + '">Remove</button></div></div>' +
+            '<button class="btn ghost sm" data-remove="' + i + '" title="Take it off the student list but keep the file">Take off list</button>' +
+            '<button class="btn sm bad" data-delete="' + i + '">Delete</button></div></div>' +
             (T.err ? "" :
             '<div class="toggles"><label><input type="checkbox" data-show="' + esc(id) + '" ' + (e.hidden ? "" : "checked") + "> Show to students</label></div>" +
             '<div class="grid4">' +
@@ -368,6 +384,7 @@
             '<div><label class="field">Attempts</label><input type="number" min="1" data-att="' + esc(id) + '" value="' + e.attempts + '"></div>' +
             '<div><label class="field">Minutes</label><input type="number" min="1" data-dur="' + esc(id) + '" value="' + e.duration + '"' + (t && t.enc ? " disabled" : "") + "></div></div>" +
             '<p class="muted small" style="margin:4px 0 0">Leave Opens empty to show it now; leave Closes empty to keep it open.</p>' +
+            '<label class="field">After the test, students see</label><div style="max-width:420px">' + reviewSelect('data-rev="' + esc(id) + '"', e.review, !!(t && t.rv)) + "</div>" +
             '<label class="field">Classes</label>' + classBoxes("cls-" + i, e.classes) +
             '<label class="field">Access code</label>' + codeHTML) + "</div>";
         }).join("");
@@ -375,6 +392,7 @@
       each("[data-show]", function (x) { x.onchange = function () { setTS(x.getAttribute("data-show"), "hidden", !x.checked); renderTests(); }; });
       each("[data-open]", function (x) { x.onchange = function () { setTS(x.getAttribute("data-open"), "openFrom", inputToIso(x.value)); renderTests(); }; });
       each("[data-close]", function (x) { x.onchange = function () { setTS(x.getAttribute("data-close"), "closeAt", inputToIso(x.value)); renderTests(); }; });
+      each("[data-rev]", function (x) { x.onchange = function () { setTS(x.getAttribute("data-rev"), "review", x.value); renderTests(); }; });
       each("[data-att]", function (x) { x.onchange = function () { var n = Math.max(1, +x.value || 1); setTS(x.getAttribute("data-att"), "attempts", n); }; });
       each("[data-dur]", function (x) { x.onchange = function () { var n = Math.max(1, +x.value || 1); setTS(x.getAttribute("data-dur"), "duration", n); }; });
       CFG.tests.forEach(function (p, i) {
@@ -403,8 +421,26 @@
           CFG.tests.splice(i, 1); markDirty(); renderTests();
         };
       });
+      each("[data-delete]", function (b) { b.onclick = function () { deleteTest(+b.getAttribute("data-delete")); }; });
       each("[data-edit]", function (b) { b.onclick = function () { startEdit(b.getAttribute("data-edit")); }; });
       function move(a, z) { var t = CFG.tests[a]; CFG.tests[a] = CFG.tests[z]; CFG.tests[z] = t; markDirty(); renderTests(); }
+    }
+
+    function deleteTest(i) {
+      var p = CFG.tests[i], id = idByPath(p), T = TESTS[id] || {}, title = (T.obj && T.obj.title) || id;
+      if (!confirm("Delete \"" + title + "\" permanently?\n\n• Students won't see it any more.\n• The test file " + p + " is deleted from GitHub.\n• Scores already in your Sheet stay there.\n\nThis can't be undone from this page.")) return;
+      if (DIRTY && !confirm("You also have other unsaved changes. They will be saved together with the delete. Continue?")) return;
+      var go = T.sha ? api("DELETE", "/contents/" + encPath(p), { message: "Delete test " + id + " from teacher page", sha: T.sha, branch: GH.branch })
+        .catch(function (e) { if (e.status === 404) return null; if (e.status === 409) { return getFile(p).then(function (f) { return f && api("DELETE", "/contents/" + encPath(p), { message: "Delete test " + id + " from teacher page", sha: f.sha, branch: GH.branch }); }); } throw e; })
+        : Promise.resolve();
+      go.then(function () {
+        CFG.tests.splice(CFG.tests.indexOf(p), 1);
+        delete CFG.testSettings[id]; delete CFG.accessCodes[id]; delete TESTS[id];
+        remember("test:" + id, ""); var d = drafts(); delete d[id]; LS.set("tp_teacher_drafts", d);
+        markDirty();
+        return saveConfig("Remove deleted test " + id + " from the list");
+      }).then(function () { renderTests(); toast("Deleted ✓ \"" + title + "\""); })
+        .catch(function (e) { if (e.message !== "cancelled") alert("Could not delete: " + e.message); renderTests(); });
     }
 
     /* ---------------- tab: classes ---------------- */
@@ -545,12 +581,12 @@
     /* ---------------- tab: new / edit test ---------------- */
     function blankEdit() {
       return { editing: false, title: "", id: "", idTouched: false, description: "", duration: 30, attempts: 1, classes: [], code: "", openFrom: "", closeAt: "",
-        shuffleTexts: true, shuffleOptions: true, showResult: true, showReview: false, src: "" };
+        shuffleTexts: true, shuffleOptions: true, showResult: true, review: "none", src: "" };
     }
     function startEdit(id) {
       var d = drafts()[id]; if (!d) return;
       EDIT = JSON.parse(JSON.stringify(d)); EDIT.editing = true; EDIT.idTouched = true; EDIT.id = id;
-      var e = eff(id); EDIT.openFrom = e.openFrom; EDIT.closeAt = e.closeAt; EDIT.classes = e.classes; EDIT.attempts = e.attempts; EDIT.duration = e.duration;
+      var e = eff(id); EDIT.openFrom = e.openFrom; EDIT.closeAt = e.closeAt; EDIT.classes = e.classes; EDIT.attempts = e.attempts; EDIT.duration = e.duration; EDIT.review = e.review;
       var cs = codeState(id); EDIT.code = cs.code || ""; EDIT.keepCode = cs.kind === "hidden" && !cs.code;
       TAB = "new"; render();
     }
@@ -573,8 +609,10 @@
         '<div class="toggles"><label><input type="checkbox" id="nShT" ' + (E.shuffleTexts ? "checked" : "") + "> Shuffle text order</label>" +
         '<label><input type="checkbox" id="nShO" ' + (E.shuffleOptions ? "checked" : "") + "> Shuffle options A–E</label>" +
         '<label><input type="checkbox" id="nShowR" ' + (E.showResult ? "checked" : "") + "> Show score to students</label>" +
-        '<label><input type="checkbox" id="nShowRv" ' + (E.showReview ? "checked" : "") + "> Show correct answers after the test</label></div></div>" +
-        '<div class="card"><h2>2. Questions</h2><details><summary class="small">How to type the questions</summary><pre class="fmt">=== PASSAGE: Text 1\n(paste the reading text — a blank line between paragraphs)\n\n1. What is the passage mainly about?\nA. option\nB. option\nC. option\nD. option\nE. option\nANSWER: B\nTYPE: Main idea\nEXPLANATION: (optional)\n\n2. The underlined word "it" in paragraph 1 refers to ...\n...\n\n=== PASSAGE: Text 2\n...\n\nPut __word__ around a word to underline it, **word** for bold.</pre></details>' +
+        "</div>" +
+        '<label class="field">After the test, students see</label><div style="max-width:420px">' + reviewSelect('id="nRev"', E.review || "none", true) + "</div>" +
+        '<p class="muted small" style="margin:4px 0 0">Explanations come from the EXPLANATION: lines in your questions. You can change this later in the Tests tab.</p></div>' +
+        '<div class="card"><h2>2. Questions</h2><details><summary class="small"><b>How to type the questions</b> (7 question types)</summary>' + HELP + '</details>' +
         '<textarea id="src" spellcheck="false" placeholder="Paste your questions here…">' + esc(E.src) + "</textarea>" +
         '<div class="row-btns"><button class="btn" id="nCheck">Check &amp; preview</button>' +
         '<label class="btn ghost" style="margin:0">Open .txt<input type="file" id="nOpenTxt" accept=".txt" hidden></label>' +
@@ -589,7 +627,7 @@
         E.openFrom = inputToIso($("nOpen").value); E.closeAt = inputToIso($("nClose").value);
         E.classes = []; Array.prototype.forEach.call(el.querySelectorAll("[data-ncls]"), function (x) { if (x.checked) E.classes.push(x.getAttribute("data-ncls")); });
         E.code = $("nCode").value.trim();
-        E.shuffleTexts = $("nShT").checked; E.shuffleOptions = $("nShO").checked; E.showResult = $("nShowR").checked; E.showReview = $("nShowRv").checked;
+        E.shuffleTexts = $("nShT").checked; E.shuffleOptions = $("nShO").checked; E.showResult = $("nShowR").checked; E.review = $("nRev").value;
         E.src = $("src").value;
         LS.set("tp_teacher_wip", E);
       }
@@ -610,7 +648,7 @@
           if (m) {
             try {
               var s = JSON.parse(m[1]);
-              ["title", "description", "duration", "attempts", "shuffleTexts", "shuffleOptions", "showResult", "showReview", "code", "classes", "openFrom", "closeAt"].forEach(function (k) { if (s[k] != null) E[k] = s[k]; });
+              ["title", "description", "duration", "attempts", "shuffleTexts", "shuffleOptions", "showResult", "review", "code", "classes", "openFrom", "closeAt"].forEach(function (k) { if (s[k] != null) E[k] = s[k]; });
               if (s.id && !E.editing) { E.id = s.id; E.idTouched = true; }
             } catch (e) { }
             text = text.slice(m[0].length);
@@ -620,17 +658,45 @@
         r.readAsText(f); ev.target.value = "";
       };
       $("nCheck").onclick = function () { grab(); preview(); };
+      Array.prototype.forEach.call(el.querySelectorAll("[data-ins]"), function (b) {
+        b.onclick = function () {
+          grab();
+          var ex = EX[b.getAttribute("data-ins")], used = (E.src.match(/^\s*(\d{1,3})\s*[.)]\s/gm) || []).length;
+          ex = ex.replace(/^\d+\./, (used + 1) + ".");
+          E.src = E.src.replace(/\s*$/, "") + (E.src.trim() ? "\n\n" : "") + ex + "\n";
+          $("src").value = E.src; LS.set("tp_teacher_wip", E);
+          $("src").scrollTop = $("src").scrollHeight; $("src").focus();
+        };
+      });
     }
+    var EX = {
+      "Multiple choice": "1. What is the main idea of the text?\nA. option\nB. option\nC. option\nD. option\nE. option\nANSWER: B\nEXPLANATION: (optional)",
+      "Multiple answers": "2. Which TWO statements are true according to the text?\nA. option\nB. option\nC. option\nD. option\nANSWER: A, C",
+      "True / false": "3. Decide whether each statement is true or false.\nCOLUMNS: True | False\n- The panel needs electricity.\n- MOFs can capture carbon dioxide.\n- Zirconium is cheap.\nANSWER: False, True, False",
+      "Matching": "4. Match each word with its meaning.\n- reluctant\n- abundant\n- fragile\nA. easily broken\nB. unwilling\nC. plentiful\nD. very old\nANSWER: B, C, A",
+      "Arrange": "5. Arrange the sentences into a good paragraph.\nARRANGE\nA. Then add the flour.\nB. First, melt the butter.\nC. Finally, bake for 20 minutes.\nANSWER: B, A, C",
+      "Short answer": "6. Which word in paragraph 2 means \"very small\"?\nANSWER: tiny | minute",
+      "Essay": "7. Do you agree with the author? Give two reasons.\nESSAY\nWORDS: 100"
+    };
+    var HELP = '<p class="small">Start each reading text with <code>=== PASSAGE: title</code>. Questions start with a number. ' +
+      '<code>TYPE:</code> and <code>EXPLANATION:</code> lines work for every type. Click <b>Insert</b> to add an example to the end of your questions.</p>' +
+      Object.keys(EX).map(function (k) {
+        return '<div style="margin-top:10px"><b>' + k + '</b> <button class="btn ghost sm" data-ins="' + esc(k) + '">Insert</button><pre class="fmt" style="margin:6px 0 0">' + esc(EX[k]) + "</pre></div>";
+      }).join("") +
+      '<p class="small muted" style="margin-top:10px">Matching: one letter per "- " item, in order. Arrange: every letter once, in the correct order. Short answer: separate other accepted answers with |. ' +
+      'True / false works with any two columns (e.g. <code>COLUMNS: Consistent | Not consistent</code>).</p>';
     function metaOf(E) {
       return { id: TP.slug(E.id || E.title), title: E.title.trim() || "Untitled test", description: E.description.trim(), duration: E.duration, maxLeaves: Number(CFG.antiCheat.maxViolations) || 3,
         attempts: E.attempts, code: "", classes: E.classes, shuffleTexts: E.shuffleTexts, shuffleOptions: E.shuffleOptions, showResult: E.showResult };
     }
     function preview() {
-      var E = EDIT, p = TP.parseText(E.src), m = metaOf(E), html = "", body = "", n = 0, types = {};
+      var E = EDIT, p = TP.parseText(E.src), m = metaOf(E), html = "", body = "", n = 0, types = {}, kinds = {};
       $("nOut").hidden = false;
       var problems = p.errors.slice();
       if (!E.title.trim()) problems.unshift("Type a title.");
       if (!E.editing && TESTS[m.id]) problems.unshift("A test with the ID \"" + m.id + "\" already exists. Change the ID (or use Edit questions on that test).");
+      if (E.review === "explain" && !p.sections.some(function (s) { return s.questions.some(function (qq) { return qq.e; }); }))
+        problems.unshift("You chose \"answers + explanations\", but no question has an EXPLANATION: line. Add explanations or choose \"Correct answers only\".");
       var o = Date.parse(E.openFrom || ""), c = Date.parse(E.closeAt || "");
       if (!isNaN(o) && !isNaN(c) && c <= o) problems.unshift("Closes must be after Opens.");
       if (problems.length) html += '<div class="errs"><b>Please fix these first:</b><ul>' + problems.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul></div>";
@@ -638,12 +704,13 @@
         body += '<div class="pv-sec"><h4>' + esc(s.title || ("Text " + (si + 1))) + " · " + s.questions.length + " questions</h4>" + (s.passage ? '<div class="pv-pass">' + TP.passageHTML(s.passage) + "</div>" : "");
         s.questions.forEach(function (qq) {
           n++; var ty = qq.t || "General"; types[ty] = (types[ty] || 0) + 1;
-          body += '<div class="pv-q"><b>' + n + ".</b> " + TP.inline(qq.q).replace(/\n/g, "<br>") + '<span class="tag">' + esc(ty) + "</span><ol>" +
-            qq.o.map(function (op, i) { return '<li class="' + (i === qq.a ? "k" : "") + '">' + TP.inline(op) + "</li>"; }).join("") + "</ol></div>";
+          var k = qq.kind || "mc"; kinds[k] = (kinds[k] || 0) + 1;
+          body += '<div class="pv-q"><b>' + n + ".</b> " + TP.inline(qq.q).replace(/\n/g, "<br>") + '<span class="tag">' + esc(TP.KIND_NAMES[k] || k) + '</span><span class="tag">' + esc(ty) + "</span>" + pvBody(qq) +
+            (qq.e ? '<div class="muted small">Explanation: ' + TP.inline(qq.e) + "</div>" : "") + "</div>";
         });
         body += "</div>";
       });
-      html += "<p><b>" + n + "</b> questions · " + E.duration + " minutes · " + (E.classes.length ? esc(E.classes.join(", ")) : "all classes") +
+      html += "<p><b>" + n + "</b> questions (" + Object.keys(kinds).map(function (k) { return kinds[k] + " " + esc((TP.KIND_NAMES[k] || k).toLowerCase()); }).join(", ") + ") · " + E.duration + " minutes · " + (E.classes.length ? esc(E.classes.join(", ")) : "all classes") +
         " · " + (E.openFrom ? "opens " + fmtWita(E.openFrom) : "visible as soon as published") + (E.closeAt ? " · closes " + fmtWita(E.closeAt) : "") +
         " · " + (E.code ? "code <b>" + esc(E.code.toUpperCase()) + "</b>" : E.keepCode ? "current code kept" : "no code") + "</p>";
       if (!problems.length) {
@@ -657,11 +724,34 @@
       }
       $("nOut").scrollIntoView({ behavior: "smooth" });
     }
+    function pvBody(qq) {
+      var k = qq.kind || "mc", L = TP.LETTERS;
+      if (k === "mc" || k === "multi") return "<ol>" + qq.o.map(function (op, i) {
+        var on = k === "mc" ? i === qq.a : qq.a != null && ((qq.a >> i) & 1);
+        return '<li class="' + (on ? "k" : "") + '">' + TP.inline(op) + "</li>"; }).join("") + "</ol>";
+      if (k === "order") return "<ol>" + qq.o.map(function (op) { return "<li>" + TP.inline(op) + "</li>"; }).join("") + '</ol><div class="small"><b>Correct order:</b> ' + esc(qq.keyText || "") + "</div>";
+      if (k === "table") return '<table class="qtable" style="font-size:14px;margin-top:6px"><tr><th>Statement</th><th>Answer</th></tr>' + qq.rows.map(function (r, i) {
+        return "<tr><td>" + TP.inline(r) + '</td><td style="color:var(--ok);font-weight:700">' + (qq.a != null && qq.cols ? esc(qq.cols[(qq.a >> i) & 1] || "") : "") + "</td></tr>"; }).join("") + "</table>";
+      if (k === "match") return '<table class="qtable" style="font-size:14px;margin-top:6px"><tr><th>Item</th><th>Answer</th></tr>' + qq.rows.map(function (r, i) {
+        var v = Array.isArray(qq.a) ? qq.a[i] : null;
+        return "<tr><td>" + TP.inline(r) + '</td><td style="color:var(--ok);font-weight:700">' + (v != null ? L[v] + ". " + TP.inline(qq.o[v]) : "") + "</td></tr>"; }).join("") + "</table>" +
+        '<div class="small muted">Choices: ' + qq.o.map(function (op, i) { return L[i] + ". " + TP.inline(op); }).join(" · ") + "</div>";
+      if (k === "short") return '<div class="small"><b>Accepted answers:</b> ' + esc((qq.alts || []).join(" / ")) + " (capital letters and punctuation don't matter)</div>";
+      if (k === "essay") return '<div class="small muted">Students write freely' + (qq.words ? " (target " + qq.words + " words)" : "") + ". You mark it yourself; the text arrives in your Sheet.</div>";
+      return "";
+    }
     function publish(parsed, m) {
       var E = EDIT, path = "tests/" + m.id + ".js", btn = $("nPub");
       btn.disabled = true; btn.textContent = "Publishing…";
       var obj = TP.buildTestObject(m, parsed);
-      obj.showReview = !!E.showReview;
+      var notes = [], hasEx = false;
+      parsed.sections.forEach(function (s) { s.questions.forEach(function (qq) {
+        var nt = {}; if (qq.e) { nt.e = qq.e; hasEx = true; } if (qq.kind === "short") nt.a = (qq.alts || []).join(" / ");
+        notes.push(nt);
+      }); });
+      if (hasEx || notes.some(function (x) { return x.a; })) obj.rv = TP.encodeText(JSON.stringify(notes), obj.id); // explanations, scrambled like the key
+      obj.showReview = E.review !== "none";
+      obj.review = E.review === "explain" && !hasEx ? "answers" : E.review;
       var src = TP.testFileSource(obj);
       getFile(path).then(function (f) {
         if (f && !E.editing && !confirm("A file " + path + " already exists on GitHub. Replace it?")) throw new Error("cancelled");
@@ -669,11 +759,11 @@
       }).then(function (sha) {
         TESTS[m.id] = { path: path, obj: obj, sha: sha, err: "" };
         if (CFG.tests.indexOf(path) < 0) CFG.tests.push(path);
-        CFG.testSettings[m.id] = { openFrom: E.openFrom, closeAt: E.closeAt, classes: E.classes, hidden: (CFG.testSettings[m.id] || {}).hidden === true, attempts: E.attempts, duration: E.duration };
+        CFG.testSettings[m.id] = { openFrom: E.openFrom, closeAt: E.closeAt, classes: E.classes, hidden: (CFG.testSettings[m.id] || {}).hidden === true, attempts: E.attempts, duration: E.duration, review: obj.review };
         if (E.code) { CFG.accessCodes[m.id] = hiddenCode(E.code); remember("test:" + m.id, E.code.toUpperCase()); }
         else if (!E.keepCode) { CFG.accessCodes[m.id] = ""; remember("test:" + m.id, ""); }
         saveDraft(m.id, { title: E.title, description: E.description, duration: E.duration, attempts: E.attempts, shuffleTexts: E.shuffleTexts, shuffleOptions: E.shuffleOptions,
-          showResult: E.showResult, showReview: E.showReview, src: E.src });
+          showResult: E.showResult, review: E.review, src: E.src });
         markDirty();
         return saveConfig((E.editing ? "Update " : "Publish ") + m.id + " from teacher page");
       }).then(function () {

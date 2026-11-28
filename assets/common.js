@@ -106,14 +106,22 @@
     return res;
   };
 
-  /* ---------- text format parser (used by maker + build) ----------
+  /* ---------- text format parser (used by maker + teacher page) ----------
      === PASSAGE: Title          (starts a new text; passage lines follow)
      1. Question text
      A. option ... (2 to 8 options)
      ANSWER: B      (or KUNCI:)
      TYPE: Detail   (or TIPE:)   optional
      EXPLANATION: … (or PEMBAHASAN:) optional, may continue on next lines
+     Other question types:
+       multiple answers   options A–E + ANSWER: A, C
+       true / false       COLUMNS: True | False, rows "- statement", ANSWER: True, False, …
+       matching           rows "- item" + options A. … + ANSWER: B, A, … (one letter per row, in row order)
+       arrange            ARRANGE line + options A. … + ANSWER: C, A, B (correct order)
+       short answer       no options + ANSWER: word | other accepted answer
+       essay              no options + ESSAY line (WORDS: 150 optional)
   */
+  TP.KIND_NAMES = { mc: "Multiple choice", multi: "Multiple answers", table: "True / false", match: "Matching", order: "Arrange", short: "Short answer", essay: "Essay" };
   TP.parseText = function (raw) {
     var lines = String(raw || "").replace(/\r/g, "").split("\n");
     var sections = [], errors = [], sec = null, q = null, mode = null;
@@ -121,34 +129,44 @@
       sec = { title: title || "", passage: "", questions: [] };
       sections.push(sec); q = null; mode = "passage";
     }
-    function finishQ() { q = null; }
     for (var n = 0; n < lines.length; n++) {
       var line = lines[n], t = line.trim(), m;
-      if ((m = t.match(/^={2,}\s*(?:PASSAGE|TEXT|TEKS|BACAAN)\s*:?\s*(.*)$/i))) {
-        finishQ(); newSection(m[1].trim()); continue;
-      }
-      if ((m = t.match(/^(\d{1,3})\s*[.)]\s+(.+)$/)) && mode !== "explanation-strict") {
+      if ((m = t.match(/^={2,}\s*(?:PASSAGE|TEXT|TEKS|BACAAN)\s*:?\s*(.*)$/i))) { newSection(m[1].trim()); continue; }
+      if ((m = t.match(/^(\d{1,3})\s*[.)]\s+(.+)$/)) && mode !== "rows") {
         if (!sec) newSection("");
-        q = { q: m[2].trim(), o: [], a: null, t: "", e: "", line: n + 1 };
+        q = { q: m[2].trim(), o: [], rows: [], cols: null, arrange: false, essay: false, words: 0, ans: null, a: null, t: "", e: "", line: n + 1 };
         sec.questions.push(q); mode = "question"; continue;
       }
-      if (q && (m = t.match(/^([A-Ha-h])\s*[.)]\s+(.+)$/)) && (mode === "question" || mode === "options")) {
+      if (q && (m = t.match(/^(?:COLUMNS|KOLOM)\s*:\s*(.+)$/i))) { q.cols = m[1].split(/\s*[|\/]\s*/).map(function (c) { return c.trim(); }).filter(Boolean); mode = "meta"; continue; }
+      if (q && /^(?:ARRANGE|ORDER|URUTKAN|SUSUN)\s*:?\s*$/i.test(t)) { q.arrange = true; mode = "meta"; continue; }
+      if (q && /^(?:ESSAY|ESAI|URAIAN)\s*:?\s*$/i.test(t)) { q.essay = true; mode = "meta"; continue; }
+      if (q && (m = t.match(/^(?:WORDS|KATA)\s*:\s*(\d+)/i))) { q.words = +m[1]; mode = "meta"; continue; }
+      if (q && (m = t.match(/^[-•*]\s+(.+)$/)) && (mode === "question" || mode === "rows" || mode === "meta")) { q.rows.push(m[1].trim()); mode = "rows"; continue; }
+      if (q && (m = t.match(/^([A-Ha-h])\s*[.)]\s+(.+)$/)) && (mode === "question" || mode === "options" || mode === "rows" || mode === "meta")) {
         q.o.push(m[2].trim()); mode = "options"; continue;
       }
-      if (q && (m = t.match(/^(?:ANSWER|KUNCI|JAWABAN)\s*:\s*([A-Ha-h])\b/i))) {
-        q.a = TP.LETTERS.indexOf(m[1].toUpperCase()); mode = "meta"; continue;
+      if (q && (m = t.match(/^(?:ANSWER|KUNCI|JAWABAN)\s*:\s*(.*)$/i))) {
+        if (/^(?:ESSAY|ESAI|URAIAN)\s*$/i.test(m[1].trim())) q.essay = true; else q.ans = m[1].trim();
+        mode = "meta"; continue;
       }
       if (q && (m = t.match(/^(?:TYPE|TIPE)\s*:\s*(.+)$/i))) { q.t = m[1].trim(); mode = "meta"; continue; }
       if (q && (m = t.match(/^(?:EXPLANATION|PEMBAHASAN)\s*:\s*(.*)$/i))) { q.e = m[1].trim(); mode = "explanation"; continue; }
       if (t === "") {
         if (mode === "passage" && sec) sec.passage += "\n";
+        if (mode === "rows") mode = "meta";
         continue;
       }
       if (mode === "passage" && sec && !q) { sec.passage += line + "\n"; continue; }
       if (q && mode === "question") { q.q += "\n" + t; continue; }
       if (q && mode === "explanation") { q.e += " " + t; continue; }
       if (q && mode === "options" && q.o.length) { q.o[q.o.length - 1] += " " + t; continue; }
+      if (q && mode === "rows" && q.rows.length) { q.rows[q.rows.length - 1] += " " + t; continue; }
       errors.push("Line " + (n + 1) + ": not understood → \"" + t.slice(0, 60) + "\"");
+    }
+    function letters(s) { // "B, A, C" / "BAC" / "1-B 2-A" / "C > A > B" → [1,0,2]
+      var parts = String(s).toUpperCase().replace(/\b\d{1,2}\s*[-=:.)]\s*/g, " ").split(/[\s,;>→\/|-]+/).filter(Boolean);
+      if (parts.length === 1 && /^[A-H]{2,}$/.test(parts[0])) parts = parts[0].split("");
+      return parts.map(function (p) { return /^[A-H]$/.test(p) ? TP.LETTERS.indexOf(p) : -1; });
     }
     var count = 0;
     sections.forEach(function (s, si) {
@@ -156,10 +174,61 @@
       if (!s.questions.length) errors.push("Text " + (si + 1) + (s.title ? " (" + s.title + ")" : "") + " has no questions.");
       s.questions.forEach(function (qq) {
         count++;
-        var label = "Question " + count + " (line " + qq.line + ")";
-        if (qq.o.length < 2) errors.push(label + ": needs at least 2 options (A., B., …).");
-        if (qq.a == null) errors.push(label + ": missing ANSWER: line.");
-        else if (qq.a >= qq.o.length) errors.push(label + ": answer " + TP.LETTERS[qq.a] + " but only " + qq.o.length + " options.");
+        var label = "Question " + count + " (line " + qq.line + ")", A = qq.ans, L;
+        function err(msg) { errors.push(label + ": " + msg); }
+        if (qq.essay) { qq.kind = "essay"; qq.keyText = "Essay"; }
+        else if (qq.cols) {
+          qq.kind = "table";
+          if (qq.cols.length !== 2) err("COLUMNS needs exactly 2 choices, e.g. COLUMNS: True | False.");
+          if (!qq.rows.length) err("add the statements, one per line starting with \"- \".");
+          if (qq.rows.length > 8) err("at most 8 statements.");
+          if (A == null) err("missing ANSWER: line (one answer per statement, e.g. ANSWER: True, False).");
+          else {
+            var cl = qq.cols.map(function (c) { return c.toLowerCase(); });
+            var vals = A.split(/\s*[,;|\/]\s*|\s+(?=\S)/).filter(Boolean).map(function (v) {
+              var x = v.toLowerCase().replace(/^\d+\s*[-=:.)]\s*/, "");
+              var i = cl.indexOf(x);
+              if (i < 0 && /^[12]$/.test(x)) i = +x - 1;
+              if (i < 0) cl.forEach(function (c, ci) { if (i < 0 && c.charAt(0) === x.charAt(0) && x.length <= 2) i = ci; });
+              return i;
+            });
+            if (A.indexOf(",") < 0 && vals.length !== qq.rows.length) vals = A.split(/\s*,\s*/).map(function () { return -1; });
+            if (vals.length !== qq.rows.length || vals.some(function (v) { return v < 0; })) err("ANSWER needs one of \"" + qq.cols.join("\" / \"") + "\" for each of the " + qq.rows.length + " statements, separated by commas.");
+            else { qq.a = vals.reduce(function (mm, v, r) { return mm | (v << r); }, 0); qq.keyText = vals.map(function (v, r) { return (r + 1) + " " + qq.cols[v]; }).join(", "); }
+          }
+        } else if (qq.rows.length) {
+          qq.kind = "match";
+          if (qq.o.length < 2) err("matching needs the choices as A., B., … lines after the \"- \" items.");
+          if (A == null) err("missing ANSWER: line (one letter per item, e.g. ANSWER: B, A, D).");
+          else {
+            L = letters(A);
+            if (L.length !== qq.rows.length || L.some(function (v) { return v < 0 || v >= qq.o.length; })) err("ANSWER needs one letter (A–" + TP.LETTERS[Math.max(qq.o.length - 1, 0)] + ") for each of the " + qq.rows.length + " items, in order.");
+            else { qq.a = L; qq.keyText = L.map(function (v, r) { return (r + 1) + "-" + TP.LETTERS[v]; }).join(", "); }
+          }
+        } else if (qq.o.length) {
+          if (qq.o.length < 2) err("needs at least 2 options (A., B., …).");
+          if (A == null) { err("missing ANSWER: line."); }
+          else {
+            L = letters(A);
+            var arrows = /[>→]/.test(A);
+            if (L.some(function (v) { return v < 0; })) err("ANSWER must be letters, e.g. ANSWER: B.");
+            else if (L.some(function (v) { return v >= qq.o.length; })) err("answer " + A + " but only " + qq.o.length + " options.");
+            else if (qq.arrange || arrows) {
+              qq.kind = "order";
+              var sorted = L.slice().sort().join(",");
+              if (L.length !== qq.o.length || sorted !== qq.o.map(function (_, i) { return i; }).join(",")) err("for ARRANGE, ANSWER must use every letter once, in the correct order (e.g. C, A, D, B).");
+              else { qq.a = L; qq.keyText = L.map(function (v) { return TP.LETTERS[v]; }).join(" → "); }
+            } else if (L.length > 1) {
+              qq.kind = "multi";
+              qq.a = L.reduce(function (mm, v) { return mm | (1 << v); }, 0);
+              qq.keyText = L.slice().sort().map(function (v) { return TP.LETTERS[v]; }).join(", ");
+            } else { qq.kind = "mc"; qq.a = L[0]; qq.keyText = TP.LETTERS[L[0]]; }
+          }
+        } else {
+          qq.kind = "short";
+          if (A == null || !A) err("no options: write ANSWER: the word (short answer) or add an ESSAY line (essay).");
+          else { qq.alts = A.split(/\s*\|\s*/).filter(Boolean); qq.keyText = qq.alts.join(" / "); qq.a = 0; }
+        }
       });
     });
     if (!count) errors.push("No questions found. Questions must start with a number, e.g. \"1. What is ...\"");
@@ -169,10 +238,21 @@
   /* ---------- build the test file students load ---------- */
   TP.buildTestObject = function (meta, parsed) {
     var id = meta.id || TP.slug(meta.title);
-    var keys = [], sections = parsed.sections.map(function (s) {
+    var keys = [], g = 0, sections = parsed.sections.map(function (s) {
       return {
         title: s.title, passage: s.passage,
-        questions: s.questions.map(function (q) { keys.push(q.a); return { q: q.q, o: q.o, t: q.t || "General" }; })
+        questions: s.questions.map(function (q) {
+          var k = q.kind || "mc", o = { q: q.q, t: q.t || "General" };
+          if (k === "mc") { o.o = q.o; keys.push(q.a); }
+          else if (k === "multi") { o.kind = k; o.o = q.o; keys.push(q.a); }
+          else if (k === "table") { o.kind = k; o.cols = q.cols; o.rows = q.rows; keys.push(q.a); }
+          else if (k === "match") { o.kind = k; o.rows = q.rows; o.choices = q.o; o.mk = TP.encodeKey(q.a, id + "|" + g); keys.push(0); }
+          else if (k === "order") { o.kind = k; o.o = q.o; o.mk = TP.encodeKey(q.a, id + "|" + g); keys.push(0); }
+          else if (k === "short") { o.kind = k; o.h = q.alts.map(function (x) { return TP.shortHash(x, id); }); keys.push(0); }
+          else if (k === "essay") { o.kind = k; if (q.words) o.words = q.words; keys.push(0); }
+          g++;
+          return o;
+        })
       };
     });
     var obj = {
@@ -207,7 +287,8 @@
       s.questions.forEach(function (q) {
         n++;
         var ty = q.t || "General"; types[ty] = (types[ty] || 0) + 1;
-        rows += "<tr><td>" + n + "</td><td><b>" + TP.LETTERS[q.a] + "</b></td><td>" + TP.esc(ty) +
+        rows += "<tr><td>" + n + "</td><td><b>" + TP.esc(q.keyText != null ? q.keyText : TP.LETTERS[q.a]) + "</b>" +
+          (q.kind && q.kind !== "mc" ? '<div style="font-size:11px;color:#5b6475">' + TP.esc(TP.KIND_NAMES[q.kind] || "") + "</div>" : "") + "</td><td>" + TP.esc(ty) +
           "</td><td>" + TP.inline(q.e || "") + "</td></tr>";
       });
     });
@@ -216,7 +297,7 @@
       '</title><style>body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 20px;color:#1d2433}' +
       'h1{font-size:22px;margin:0}p.m{color:#5b6475;margin:4px 0 18px}table{border-collapse:collapse;width:100%;font-size:14px}' +
       'td,th{border:1px solid #d5dae3;padding:7px 9px;vertical-align:top;text-align:left}th{background:#eef2f8}' +
-      'tr.sec td{background:#f7f9fc;font-weight:600}td:nth-child(1),td:nth-child(2){text-align:center;width:38px}td:nth-child(3){width:140px}' +
+      'tr.sec td{background:#f7f9fc;font-weight:600}td:nth-child(1){text-align:center;width:38px}td:nth-child(2){text-align:center;min-width:38px}td:nth-child(3){width:140px}' +
       '.warn{background:#fff6e0;border:1px solid #f0d58a;padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:14px}' +
       '@media print{.warn{display:none}}</style></head><body>' +
       '<div class="warn">Teacher only. Keep this file off the student website.</div>' +
