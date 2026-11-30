@@ -1,20 +1,17 @@
 /* ================================================================
-   TEACHER SETTINGS — this is the only file you normally edit.
+   TEACHER SETTINGS — easiest to change on teacher.html.
+   teacher.html rewrites this whole file when you click Save.
+   You can still edit it by hand on GitHub if you need to.
    ================================================================ */
 window.APP_CONFIG = {
 
   appTitle: "UTBK Training — English Literacy",
   teacher: "Fatma sari",
 
-  /* 1) GOOGLE FORM for scores (see README, step 2).
-        Paste the PRE-FILLED link here. When you make it, type these
-        words in the fields: NAMA, KELAS, TES, SKOR, CATATAN, JAWABAN
-        Leave it "" to test without sending scores. */
+  /* Google Form (pre-filled link with NAMA, KELAS, TES, SKOR, CATATAN, JAWABAN). "" = scores are not sent. */
   googleFormPrefilledLink: "https://docs.google.com/forms/d/e/1FAIpQLSf7R9gVJOCGqUIe42QpUbVXvDRJv5TMXFQx4fBX-WtkOmBzew/viewform?usp=pp_url&entry.2056999298=NAMA&entry.590545369=KELAS&entry.1690637609=TES&entry.1096390773=SKOR&entry.487663220=CATATAN&entry.669231172=JAWABAN",
 
-  /* 2) CLASSES AND STUDENT NAMES.
-        One name per line. You can copy a column from Excel/Sheets
-        and paste it between the ` ` marks. Add or remove classes freely. */
+  /* Classes and student names, one name per line. */
   classes: {
     "XII Paket A": `
       jati
@@ -132,59 +129,51 @@ window.APP_CONFIG = {
     `
   },
 
-  /* Names that can take every test unlimited times (for trying tests yourself). */
+  /* Names that can take every test unlimited times and see hidden/unopened tests (teachers). */
   unlimitedAttemptsFor: ["Fatma sari"],
 
-  /* 3) ACCESS CODE — to make everyone start at the same time.
-        Open maker.html → "Hidden access code", type your code (e.g. PAKETA1),
-        and paste the line it gives you here, e.g.  "diagnostic-1": "hidden:1a2b3c4d"
-        Students must type the real code before starting; it can't be read from this file.
-        (A plain code like "PAKETA1" also works, but anyone can read it here.)
-        Leave it "" so students can start any time on their own. */
+  /* Access code per test ("hidden:…" = scrambled). "" = no code. A test not listed uses the code inside its file. */
   accessCodes: {
     "diagnostic-1": "",
-    "paket-1-lbe": ""
+    "paket-1-lbe": "",
+    "asas-binglan": "hidden:ca986447"
   },
 
-  /* TEACHER PIN — lets a student take a test again (e.g. after an auto-submit).
-        On the student's device, tap "Buka lagi (guru)" and type the PIN: +1 attempt.
-        Current PIN: the one Claude gave you. To change it, use maker.html → "Hidden access code"
-        with Test ID  reset  and paste the "hidden:…" value here. Leave "" to turn it off. */
+  /* Teacher PIN ("Reopen (teacher)": +1 attempt) and lock passcode (reopens a locked test). "" lock = use the PIN. */
   teacherResetCode: "hidden:86f66fc4",
-
-  /* LOCK PASSCODE — reopens a test that locked after too many violations.
-        It is different from the test codes and from the teacher PIN above.
-        Current passcode: the one Claude gave you. To change it, use maker.html →
-        "Hidden access code" with Test ID  lock  and paste the "hidden:…" value here.
-        Leave "" to use the teacher PIN instead. */
   lockCode: "hidden:9c07d2bc",
 
-  /* LEAVE DETECTION — how strict the test is.
-        maxViolations: the test is submitted automatically at this number of leaves.
-        ignoreShorterThanSeconds: only a flicker shorter than this is ignored (max 1).
-          Any real tab/app switch counts, however short.
-        reloadGraceSeconds: a page that reloads and comes back within this time
-          (e.g. an accidental swipe-down on a tablet) is noted but NOT counted as a violation. */
+  /* Leave detection. */
   antiCheat: {
-    maxViolations: 3,
-    ignoreShorterThanSeconds: 1,
-    reloadGraceSeconds: 10,
-    /* away from the test (other tab/app, or page closed) this long → answers are submitted automatically. 0 = off */
-    autoSubmitAwayMinutes: 5
+    "maxViolations": 3,
+    "ignoreShorterThanSeconds": 1,
+    "reloadGraceSeconds": 10,
+    "autoSubmitAwayMinutes": 5
   },
 
-  /* 4) TESTS shown to students (top = first).
-        To add a test: make it in maker.html, upload the .js file into
-        the tests/ folder, then add its path below. */
+  /* Per-test settings from teacher.html — they win over the test file.
+     openFrom / closeAt: when students see the test (WITA). classes: [] = all classes. hidden: true = students don't see it. */
+  testSettings: {
+    "asas-binglan": {
+      "openFrom": "2026-11-30T13:30:00+08:00",
+      "closeAt": "2026-11-30T15:15:00+08:00",
+      "classes": [
+        "XII Paket A",
+        "XII Paket C",
+        "XII Paket D"
+      ],
+      "hidden": false,
+      "attempts": 3,
+      "duration": 50,
+      "review": "answers"
+    }
+  },
+
+  /* Tests shown to students (top = first). */
   tests: [
     "tests/diagnostic-1.js",
-    "tests/paket-1-lbe.js",   // Latihan Paket 1 (XII Paket A, C, D + Guru) — with pembahasan
-
-    /* ---- ASAS 26/27 (XII Paket A, C, D + Guru). Locked: students only see it from 1 Dec 2026, 00:00 WITA,
-       and the questions open only with the access code (the code can't be read from any file). ---- */
+    "tests/paket-1-lbe.js",
     "tests/asas-2627.js",
-
-    /* ---- VOCAB LEVELS (XII Paket A, C, D, KAIST, Edinburgh, Harvard + Guru). Each level opens after a score of 80 on the one before. ---- */
     "tests/vocab-l1.js",
     "tests/vocab-l2.js",
     "tests/vocab-l3.js",
@@ -192,9 +181,6 @@ window.APP_CONFIG = {
     "tests/vocab-l5.js",
     "tests/vocab-l6.js",
     "tests/vocab-l7.js",
-
-    /* ---- LES SORE UTBK (only Edinburgh, Harvard, KAIST and Guru see these).
-       To hide a test for now, put // in front of its line. ---- */
     "tests/lessore-m02a.js",
     "tests/lessore-m02b.js",
     "tests/lessore-m03a.js",
@@ -210,6 +196,7 @@ window.APP_CONFIG = {
     "tests/lessore-m08a.js",
     "tests/lessore-m08b.js",
     "tests/lessore-m09.js",
-    "tests/lessore-m10.js"
+    "tests/lessore-m10.js",
+    "tests/asas-binglan.js"
   ]
 };
