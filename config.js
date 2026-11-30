@@ -148,7 +148,7 @@ window.APP_CONFIG = {
     "maxViolations": 3,
     "ignoreShorterThanSeconds": 1,
     "reloadGraceSeconds": 10,
-    "autoSubmitAwayMinutes": 5
+    "autoSubmitAwayMinutes": 2
   },
 
   /* Per-test settings from teacher.html — they win over the test file.
