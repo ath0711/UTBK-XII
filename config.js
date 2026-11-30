@@ -160,7 +160,8 @@ window.APP_CONFIG = {
       "classes": [
         "XII Paket A",
         "XII Paket C",
-        "XII Paket D"
+        "XII Paket D",
+        "Guru (uji coba)"
       ],
       "hidden": false,
       "attempts": 3,
