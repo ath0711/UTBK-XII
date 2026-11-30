@@ -173,7 +173,6 @@ window.APP_CONFIG = {
   tests: [
     "tests/diagnostic-1.js",
     "tests/paket-1-lbe.js",
-    "tests/asas-2627.js",
     "tests/vocab-l1.js",
     "tests/vocab-l2.js",
     "tests/vocab-l3.js",
