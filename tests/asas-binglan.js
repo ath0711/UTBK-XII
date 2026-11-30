@@ -14,7 +14,8 @@ registerTest({
  "classes": [
   "XII Paket A",
   "XII Paket C",
-  "XII Paket D"
+  "XII Paket D",
+  "Guru (uji coba)"
  ],
  "codeHash": "",
  "sections": [
@@ -331,7 +332,7 @@ registerTest({
      ]
     },
     {
-     "q": "The word \"Unless\" in the last sentence of Text 3 suggests that the writer believes ....",
+     "q": "The word \"Unless\" in the last sentence of Text suggests that the writer believes ....",
      "t": "Meaning of a connector",
      "o": [
       "the tradition will certainly disappear within a few years",
@@ -345,7 +346,7 @@ registerTest({
   },
   {
    "title": "Text 4 – Frugal Hacks (an online forum thread)",
-   "passage": "Harley Bear (August 5, 2023): What are some of your great frugal hacks that helped you a lot?\n\nBreanna Shaw (August 17, 2023): Pack your lunch for school or work instead of eating out. Make your coffee at home to prevent stopping on the way somewhere to buy some. Anytime something needs repaired, watch a YouTube video first before calling a technician. Sometimes it can be an easy fix that you can do yourself to save money. I have more tips, but I think I have made this answer long enough.\n\nYaseer Said (September 3, 2023): Always ask yourself this question before buying anything: \"Do I need it? What if I don't buy this one, and save the money for any other need?\"\n\nKerry Baldwin (September 4, 2023): You know what is pathetic? Being poor when you're old, and you will be old someday. Learn to live within your means and put your money back for retirement.\n\nCaleb Beers (October 15, 2023): Most of the \"frugal hacks\" you hear will be about ways to buy things cheaply. Those are great, but I've found that much of frugality comes down to self-control, i.e., not buying stuff you don't need. Also, self-control is a lot harder than just looking for cheap stuff. For example, I want the latest smart phone, but my phone is still working very well. So, I don't buy a new one.\n\nDaniel Tay (October 25, 2023): Frugality means different things to different people. To me, it means not wasting something that can be reused or repurposed. I've taken this to a level that some people may consider extreme: I don't buy anything.\n\n(Adapted from https://www.quora.com)",
+   "passage": "Harley Bear (August 5, 2023): What are some of your great frugal hacks that helped you a lot?\n\nBreanna Shaw (August 17, 2023): Pack your lunch for school or work instead of eating out. Make your coffee at home to prevent stopping on the way somewhere to buy some. Anytime something needs repaired, watch a YouTube video first before calling a technician. Sometimes it can be an easy fix that you can do yourself to save money. I have more tips, but I think I have made this answer long enough.\n\nYaseer Said (September 3, 2023): Always ask yourself this question before buying anything: \"Do I need it? What if I don't buy this one, and save the money for any other need?\"\n\nKerry Baldwin (September 4, 2023): You know what is pathetic? Being poor when you're old, and you will be old someday. Learn to live within your means and put your money back for retirement.\n\nCaleb Beers (October 15, 2023): Most of the \"frugal hacks\" you hear will be about ways to buy things cheaply. Those are great, but I've found that much of frugality comes down to self-control, i.e., not buying stuff you don't need. Also, self-control is a lot harder than just looking for cheap stuff. For example, I want the latest smart phone, but my phone is still working very well. So, I don't buy a new one.\n\nDaniel Tay (October 25, 2023): Frugality means different things to different people. To me, it means not wasting something that can be reused or repurposed. I've taken this to a level that some people may consider extreme: I don't buy anything.\n\n(Adapted from https://www.quora.com) (UTBK TEST 2024)",
    "questions": [
     {
      "q": "Who explicitly suggests to live frugally by not purchasing any stuff?",
