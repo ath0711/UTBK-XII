@@ -141,7 +141,7 @@ window.APP_CONFIG = {
 
   /* Teacher PIN ("Reopen (teacher)": +1 attempt) and lock passcode (reopens a locked test). "" lock = use the PIN. */
   teacherResetCode: "hidden:86f66fc4",
-  lockCode: "hidden:9c07d2bc",
+  lockCode: "hidden:5af1e8fd",
 
   /* Leave detection. */
   antiCheat: {
