@@ -1,7 +1,7 @@
 /* UTBK-style test platform — student side. */
 (function () {
   "use strict";
-  var APP_VERSION = "28 Nov · teacher page · question types"; // shown in the footer: check this to see which version is live
+  var APP_VERSION = "30 Nov · auto re-send"; // shown in the footer: check this to see which version is live
   var C = window.APP_CONFIG || {};
   var TP = window.TP;
   var TESTS = [];
@@ -990,7 +990,7 @@
       NAMA: s.name, KELAS: s.kelas, TES: t.title, SKOR: String(r.score), CATATAN: note, JAWABAN: r.answers
     };
     var done = attemptsOf(t, s);
-    var rec = { score: r.score, correct: r.correct, total: r.total, at: s.finishedAt };
+    var rec = { score: r.score, correct: r.correct, total: r.total, at: s.finishedAt, v2: true };
     rec.rev = { answers: s.answers, optOrder: s.optOrder, secOrder: s.secOrder };
     done.push(rec);
     LS.set(doneKey(t.id, s), done);
@@ -1000,7 +1000,8 @@
     exitFs();
     document.body.classList.remove("in-test");
     renderResult(t, r, reason, "sending", rec);
-    flushQueue().then(function (st) { if (!inReview) renderResult(t, r, reason, st, rec); });
+    // a short random wait, so a whole class submitting at the same moment doesn't hit the form all at once
+    setTimeout(function () { flushQueue().then(function (st) { if (!inReview) renderResult(t, r, reason, st, rec); }); }, Math.floor(Math.random() * 6000));
     T = null; S = null;
   }
 
@@ -1014,6 +1015,34 @@
     });
     if (!f.map.JAWABAN && f.map.CATATAN) body.set(f.map.CATATAN, note + " | Jawaban: " + p.JAWABAN);
     return fetch(f.action, { method: "POST", mode: "no-cors", body: body }).then(function () { return "sent"; });
+  }
+  /* Results finished on this device before the 30 Nov update are sent once more, automatically,
+     the next time the student opens the site (some never reached the form). Duplicates are harmless:
+     the score sheet uses the latest row. */
+  function resendSaved() {
+    var st = LS.get("tp_student", null);
+    if (!st || !st.name || !formInfo() || isUnlimited(st)) return 0;
+    var since = Date.now() - 14 * 864e5, q = LS.get("tp_queue", []), added = 0;
+    TESTS.forEach(function (t) {
+      var key = doneKey(t.id, st), list = LS.get(key, []), changed = false;
+      list.forEach(function (rec, i) {
+        if (!rec || rec.v2 || rec.rs1 || !rec.at || rec.at < since) return;
+        var note = "Benar " + rec.correct + "/" + rec.total + " | -", ans = "(jawaban tidak tersedia)", ess = 0;
+        if (t.sections && t._flat && rec.rev && rec.rev.answers) {
+          try {
+            var r = grade(t, { answers: rec.rev.answers });
+            note = "Benar " + r.correct + "/" + r.total + " | " + Object.keys(r.types).map(function (k) { return k + " " + r.types[k].c + "/" + r.types[k].n; }).join("; ");
+            ans = r.answers; ess = r.essays;
+          } catch (e) { }
+        }
+        note += " | Dikirim ulang otomatis dari perangkat siswa · selesai " + fmtDate(rec.at) + " | Percobaan ke-" + (i + 1) + (ess ? " | Esai belum dinilai (lihat kolom Jawaban)" : "");
+        q.push({ id: t.id + "|" + st.kelas + "|" + st.name + "|resend|" + rec.at, NAMA: st.name, KELAS: st.kelas, TES: t.title, SKOR: String(rec.score), CATATAN: note, JAWABAN: ans });
+        rec.rs1 = true; changed = true; added++;
+      });
+      if (changed) LS.set(key, list);
+    });
+    if (added) LS.set("tp_queue", q);
+    return added;
   }
   function flushQueue() {
     var q = LS.get("tp_queue", []);
@@ -1186,7 +1215,8 @@
     return Promise.all(TESTS.filter(function (t) { return t.enc && LS.get(UNLOCK + t.id, null); })
       .map(function (t) { return unlockTest(t, LS.get(UNLOCK + t.id, "")); }));
   }).then(function () {
-    flushQueue();
+    try { resendSaved(); } catch (e) { }
+    setTimeout(flushQueue, Math.floor(Math.random() * 4000));
     if (!tryResume()) renderHome();
   });
 })();
