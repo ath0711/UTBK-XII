@@ -1,7 +1,7 @@
 /* UTBK-style test platform — student side. */
 (function () {
   "use strict";
-  var APP_VERSION = "30 Nov · auto re-send"; // shown in the footer: check this to see which version is live
+  var APP_VERSION = "1 Dec · auto re-send (all names)"; // shown in the footer: check this to see which version is live
   var C = window.APP_CONFIG || {};
   var TP = window.TP;
   var TESTS = [];
@@ -1020,11 +1020,16 @@
      the next time the student opens the site (some never reached the form). Duplicates are harmless:
      the score sheet uses the latest row. */
   function resendSaved() {
-    var st = LS.get("tp_student", null);
-    if (!st || !st.name || !formInfo() || isUnlimited(st)) return 0;
-    var since = Date.now() - 14 * 864e5, q = LS.get("tp_queue", []), added = 0;
-    TESTS.forEach(function (t) {
-      var key = doneKey(t.id, st), list = LS.get(key, []), changed = false;
+    if (!formInfo()) return 0;
+    var since = Date.now() - 14 * 864e5, q = LS.get("tp_queue", []), added = 0, keys = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("tp_done|") === 0) keys.push(k); } } catch (e) { return 0; }
+    keys.forEach(function (key) {
+      var parts = key.split("|"); if (parts.length < 4) return;
+      var id = parts[1], kelas = parts[2], name = parts.slice(3).join("|");
+      var t = TESTS.filter(function (x) { return x.id === id; })[0];
+      if (!t || !name || isUnlimited({ name: name })) return;
+      var list = LS.get(key, []), changed = false;
+      if (!Array.isArray(list)) return;
       list.forEach(function (rec, i) {
         if (!rec || rec.v2 || rec.rs1 || !rec.at || rec.at < since) return;
         var note = "Benar " + rec.correct + "/" + rec.total + " | -", ans = "(jawaban tidak tersedia)", ess = 0;
@@ -1036,7 +1041,7 @@
           } catch (e) { }
         }
         note += " | Dikirim ulang otomatis dari perangkat siswa · selesai " + fmtDate(rec.at) + " | Percobaan ke-" + (i + 1) + (ess ? " | Esai belum dinilai (lihat kolom Jawaban)" : "");
-        q.push({ id: t.id + "|" + st.kelas + "|" + st.name + "|resend|" + rec.at, NAMA: st.name, KELAS: st.kelas, TES: t.title, SKOR: String(rec.score), CATATAN: note, JAWABAN: ans });
+        q.push({ id: id + "|" + kelas + "|" + name + "|resend|" + rec.at, NAMA: name, KELAS: kelas, TES: t.title, SKOR: String(rec.score), CATATAN: note, JAWABAN: ans });
         rec.rs1 = true; changed = true; added++;
       });
       if (changed) LS.set(key, list);
