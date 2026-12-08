@@ -124,6 +124,76 @@ window.APP_CONFIG = {
       Ramiza Medina Aliyah Irwan
       Sophia Aluna Azzahra
     `,
+    "XI Paket A": `
+      Al Mirah Ramli
+      Andi Eiva Saheen'a Banrong
+      Andi Naifa Azizah Fahdrin
+      Aqueela Putri Yeira Suratinoyo
+      Faizah Aliya Khairan
+      Muhammad Dien Safwan Yusran
+      Adila Syafira
+      Afifah Nadhif Irzaputri
+      B. Eiliyah Maghfirah Parawansa
+      Fahira Husnatul Jannah
+      Raihanah Syahda Salsabila
+      Andi Aqilah Al Amirah Akbar
+      Arkayla Maulidkha Arjuni
+      Aula Luqman El Hakim
+      Dhiny Aulia Tenriuleng Husrif
+      Faiqatunnisa Awaluddin
+      Izzat Ahmad Mutahhar
+      Muhammad Ikhwan Fauzan
+      Muthiah Farhah
+      Naura Athiyyah Rahmayani Faisal
+      Sri Harini Mumpuni
+      Ahmad Maugidzin
+      Andi Aqilah Zhafirah Parawangsa
+      Andi Reski Sinar Matahari
+      Arumnisa Adyssa Konoras
+      Muh. Raihan Ramadhan S.
+      Naurah Sabruddin
+    `,
+    "XI Paket C": `
+      Mahatma Gandi
+      Md. Qais Anur
+      Muhammad Emil Adrian
+      Radiah
+      A. Sri Mulyani Djabbar
+      Alghumaisyah Mubarani
+      Muhammad Al Farabi Anas
+      Akbar Biansyah Putra
+      Muh. Taufik Qurrahman
+      Nur Arifa Elysia
+      Regina Ridwan
+      Andi Fatimah Azzahra
+      Afifah Al Aspahaniah
+      Andi Muh. Akhdan Wira Aulia
+      Mila
+      Muhammad Rezky Awal
+      Nur Azilza Amelia
+      Shofwah MZ
+    `,
+    "XI Paket D": `
+      Azhar Basysyar Makkawang
+      Dini Mauliana W. Hermanto
+      Khoiria Nadiva
+      M. Wahyu
+      Muh. Ripal
+      Aisyah Ali
+      Amelia
+      Muh. Fathin Faris
+      Muhammad Fajar
+      Syaiful
+      Andi Isra Alya Al Fattah
+      Abid Ahmad zaky
+      Fauzan Azima Ahmad
+      Diah Ayu Fitriah Jamal
+      Fauziyah Ibrahim
+      Haerul Azzam
+      Muhammad Abi Abdillah
+      Quinsha Malika Ridzkyllah
+      Muh. Fatir Afrian
+    `,
     "Guru (uji coba)": `
       Fatma sari
     `
