@@ -5,7 +5,7 @@
    ================================================================ */
 window.APP_CONFIG = {
 
-  appTitle: "UTBK Training — English Literacy",
+  appTitle: "REMEDIAL XI",
   teacher: "Fatma sari",
 
   /* Google Form (pre-filled link with NAMA, KELAS, TES, SKOR, CATATAN, JAWABAN). "" = scores are not sent. */
@@ -211,8 +211,8 @@ window.APP_CONFIG = {
   },
 
   /* Teacher PIN ("Reopen (teacher)": +1 attempt) and lock passcode (reopens a locked test). "" lock = use the PIN. */
-  teacherResetCode: "hidden:6eba6d55",
-  lockCode: "hidden:5af1e8fd",
+  teacherResetCode: "hidden:33502b67",
+  lockCode: "hidden:370be3a9",
 
   /* Leave detection. */
   antiCheat: {
