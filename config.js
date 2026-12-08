@@ -207,7 +207,8 @@ window.APP_CONFIG = {
     "diagnostic-1": "",
     "paket-1-lbe": "",
     "asas-binglan": "hidden:ca986447",
-    "remedial-sts": "hidden:2a20d568"
+    "remedial-sts": "hidden:2a20d568",
+    "passive": "hidden:ece7edd7"
   },
 
   /* Teacher PIN ("Reopen (teacher)": +1 attempt) and lock passcode (reopens a locked test). "" lock = use the PIN. */
@@ -249,6 +250,19 @@ window.APP_CONFIG = {
       "attempts": 1,
       "duration": 60,
       "review": "none"
+    },
+    "passive": {
+      "openFrom": "",
+      "closeAt": "",
+      "classes": [
+        "XI Paket A",
+        "XI Paket C",
+        "XI Paket D"
+      ],
+      "hidden": false,
+      "attempts": 1,
+      "duration": 30,
+      "review": "answers"
     }
   },
 
@@ -280,6 +294,7 @@ window.APP_CONFIG = {
     "tests/lessore-m09.js",
     "tests/lessore-m10.js",
     "tests/asas-binglan.js",
-    "tests/remedial-sts.js"
+    "tests/remedial-sts.js",
+    "tests/passive.js"
   ]
 };
