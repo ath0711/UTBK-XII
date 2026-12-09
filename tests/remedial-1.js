@@ -1,8 +1,8 @@
-/* Remedial 1 — only for the students listed in "students" (needs assets/app.js with student filtering). */
+/* Remedial Diagnostik 1 — only for the students listed in "students". */
 registerTest({
  "id": "remedial-1",
- "title": "Remedial 1 — Literasi dalam Bahasa Inggris",
- "description": "Remedial Diagnostik 1 & Latihan Paket 1: 20 soal, 30 menit. Fokus: kosakata, rujukan, soal tabel, membaca data, sikap dan nada penulis. Setelah selesai, baca pembahasannya.",
+ "title": "Remedial Diagnostik 1 — Literasi dalam Bahasa Inggris",
+ "description": "Remedial Diagnostic Test 1: 20 soal, 30 menit. Fokus: kosakata, rujukan, soal tabel, membaca data, sikap dan nada penulis. Setelah selesai, baca pembahasannya.",
  "duration": 30,
  "maxLeaves": 3,
  "shuffleTexts": false,
