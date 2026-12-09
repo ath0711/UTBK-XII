@@ -207,7 +207,7 @@ window.APP_CONFIG = {
     "diagnostic-1": "",
     "paket-1-lbe": "",
     "asas-binglan": "hidden:ca986447",
-    "remedial-sts": "hidden:2a20d568",
+    "remedial-sts": "hidden:ee58636e",
     "passive": "hidden:ece7edd7"
   },
 
@@ -241,10 +241,12 @@ window.APP_CONFIG = {
       "review": "answers"
     },
     "remedial-sts": {
-      "openFrom": "2026-12-08T10:09:00+08:00",
-      "closeAt": "2026-12-08T13:09:00+08:00",
+      "openFrom": "2026-12-09T10:09:00+08:00",
+      "closeAt": "2026-12-09T16:15:00+08:00",
       "classes": [
-        "XI Paket A"
+        "XI Paket A",
+        "XI Paket C",
+        "XI Paket D"
       ],
       "hidden": false,
       "attempts": 1,
