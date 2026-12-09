@@ -208,7 +208,7 @@ window.APP_CONFIG = {
     "paket-1-lbe": "",
     "asas-binglan": "hidden:ca986447",
     "remedial-sts": "hidden:ee58636e",
-    "passive": "hidden:ece7edd7"
+    "passive": "hidden:f7b20218"
   },
 
   /* Teacher PIN ("Reopen (teacher)": +1 attempt) and lock passcode (reopens a locked test). "" lock = use the PIN. */
@@ -254,8 +254,8 @@ window.APP_CONFIG = {
       "review": "none"
     },
     "passive": {
-      "openFrom": "",
-      "closeAt": "",
+      "openFrom": "2026-12-09T10:26:00+08:00",
+      "closeAt": "2026-12-10T10:26:00+08:00",
       "classes": [
         "XI Paket A",
         "XI Paket C",
