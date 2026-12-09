@@ -296,6 +296,7 @@ window.APP_CONFIG = {
     "tests/lessore-m09.js",
     "tests/lessore-m10.js",
     "tests/asas-binglan.js",
+    "tests/remedial-1.js",
     "tests/remedial-sts.js",
     "tests/passive.js"
   ]

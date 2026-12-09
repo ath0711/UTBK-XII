@@ -69,6 +69,11 @@
     if (m === "explain" && !t.rv) m = "answers"; // no explanations in this file
     return m;
   }
+  function studentOk(t, st) { // a test with a "students" list is shown only to those names (teachers see everything)
+    if (!Array.isArray(t.students) || !t.students.length || isUnlimited(st)) return true;
+    var me = String(st.name || "").trim().toLowerCase();
+    return t.students.some(function (n) { return String(n).trim().toLowerCase() === me; });
+  }
   function hiddenFor(t, st) { // not shown to this student now (hidden, not yet open, or closed); teachers (unlimited) still see it
     return !isUnlimited(st) && (t.open === false || notYetOpen(t) || isClosed(t));
   }
@@ -332,6 +337,7 @@
     if (!st) return renderLogin();
     var visible = TESTS.filter(function (t) {
       return (!t.classes || !t.classes.length || t.classes.indexOf(st.kelas) > -1 || isUnlimited(st)) &&
+        studentOk(t, st) &&
         !hiddenFor(t, st); // students don't see it when hidden, before its opening time or after its closing time
     });
     var cards = visible.map(function (t) {
