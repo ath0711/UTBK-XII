@@ -234,7 +234,7 @@ window.APP_CONFIG = {
         "Guru (uji coba)"
       ],
       "hidden": false,
-      "attempts": 1,
+      "attempts": 2,
       "duration": 50,
       "review": "answers"
     },
