@@ -231,8 +231,6 @@ window.APP_CONFIG = {
       "closeAt": "2026-11-30T18:15:00+08:00",
       "classes": [
         "XII Paket A",
-        "XII Paket C",
-        "XII Paket D",
         "Guru (uji coba)"
       ],
       "hidden": false,
