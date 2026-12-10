@@ -267,7 +267,8 @@ window.APP_CONFIG = {
       "review": "answers"
     },
     "remedial-latihan-1": {
-      "attempts": 1
+      "attempts": 1,
+      "closeAt": "2026-12-11T10:19:00+08:00"
     }
   },
 
