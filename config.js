@@ -206,7 +206,7 @@ window.APP_CONFIG = {
   accessCodes: {
     "diagnostic-1": "",
     "paket-1-lbe": "",
-    "asas-binglan": "hidden:ca986447",
+    "asas-binglan": "hidden:ed8ffafc",
     "remedial-sts": "hidden:ee58636e",
     "passive": "hidden:f7b20218"
   },
@@ -236,7 +236,7 @@ window.APP_CONFIG = {
         "Guru (uji coba)"
       ],
       "hidden": false,
-      "attempts": 3,
+      "attempts": 1,
       "duration": 50,
       "review": "answers"
     },
