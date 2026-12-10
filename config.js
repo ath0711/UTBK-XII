@@ -265,6 +265,9 @@ window.APP_CONFIG = {
       "attempts": 1,
       "duration": 30,
       "review": "answers"
+    },
+    "remedial-latihan-1": {
+      "attempts": 1
     }
   },
 
