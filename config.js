@@ -228,7 +228,7 @@ window.APP_CONFIG = {
   testSettings: {
     "asas-binglan": {
       "openFrom": "2026-11-30T13:30:00+08:00",
-      "closeAt": "2026-11-30T15:15:00+08:00",
+      "closeAt": "2026-11-30T18:15:00+08:00",
       "classes": [
         "XII Paket A",
         "XII Paket C",
