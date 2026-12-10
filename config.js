@@ -255,7 +255,7 @@ window.APP_CONFIG = {
     },
     "passive": {
       "openFrom": "2026-12-09T10:26:00+08:00",
-      "closeAt": "2026-12-10T10:26:00+08:00",
+      "closeAt": "2026-12-11T10:26:00+08:00",
       "classes": [
         "XI Paket A",
         "XI Paket C",
