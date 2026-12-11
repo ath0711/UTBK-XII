@@ -74,6 +74,17 @@
     var me = String(st.name || "").trim().toLowerCase();
     return t.students.some(function (n) { return String(n).trim().toLowerCase() === me; });
   }
+  function findTest(id, st) { // several tests can share one id (personal versions): pick the one for this student
+    var c = TESTS.filter(function (x) { return x.id === id; });
+    if (c.length < 2) return c[0];
+    st = st || LS.get("tp_student", null);
+    var me = st && String(st.name || "").trim().toLowerCase();
+    var mine = me ? c.filter(function (x) {
+      return Array.isArray(x.students) && x.students.some(function (n) { return String(n).trim().toLowerCase() === me; }) &&
+        (!st.kelas || !x.classes || !x.classes.length || x.classes.indexOf(st.kelas) > -1 || isUnlimited(st));
+    }) : [];
+    return mine[0] || c[0];
+  }
   function hiddenFor(t, st) { // not shown to this student now (hidden, not yet open, or closed); teachers (unlimited) still see it
     return !isUnlimited(st) && (t.open === false || notYetOpen(t) || isClosed(t));
   }
@@ -340,6 +351,9 @@
         studentOk(t, st) &&
         !hiddenFor(t, st); // students don't see it when hidden, before its opening time or after its closing time
     });
+    var seenId = {};
+    visible = visible.filter(function (t) { if (seenId[t.id]) return false; seenId[t.id] = 1; return true; }) // one card per test id
+      .map(function (t) { return findTest(t.id, st) || t; });
     var cards = visible.map(function (t) {
       var done = attemptsOf(t, st);
       var left = attemptsLeft(t, st);
@@ -376,15 +390,15 @@
     document.getElementById("chg").onclick = function (e) { e.preventDefault(); LS.del("tp_student"); renderLogin(); };
     app.querySelectorAll("[data-rev]").forEach(function (b) {
       b.onclick = function () {
-        var t = TESTS.filter(function (x) { return x.id === b.getAttribute("data-rev"); })[0], d = attemptsOf(t, st);
+        var t = findTest(b.getAttribute("data-rev"), st), d = attemptsOf(t, st);
         renderReview(t, d[d.length - 1]);
       };
     });
     app.querySelectorAll("[data-reset]").forEach(function (b) {
-      b.onclick = function () { askTeacherReset(TESTS.filter(function (t) { return t.id === b.getAttribute("data-reset"); })[0], st); };
+      b.onclick = function () { askTeacherReset(findTest(b.getAttribute("data-reset"), st), st); };
     });
     app.querySelectorAll("[data-id]").forEach(function (b) {
-      b.onclick = function () { renderRules(TESTS.filter(function (t) { return t.id === b.getAttribute("data-id"); })[0]); };
+      b.onclick = function () { renderRules(findTest(b.getAttribute("data-id"), st)); };
     });
   }
 
@@ -1032,7 +1046,7 @@
     keys.forEach(function (key) {
       var parts = key.split("|"); if (parts.length < 4) return;
       var id = parts[1], kelas = parts[2], name = parts.slice(3).join("|");
-      var t = TESTS.filter(function (x) { return x.id === id; })[0];
+      var t = findTest(id, { kelas: kelas, name: name });
       if (!t || !name || isUnlimited({ name: name })) return;
       var list = LS.get(key, []), changed = false;
       if (!Array.isArray(list)) return;
@@ -1191,7 +1205,7 @@
   function tryResume() {
     var act = LS.get("tp_active", null);
     if (!act) return false;
-    var t = TESTS.filter(function (x) { return x.id === act.testId; })[0];
+    var t = findTest(act.testId, act.name ? act : LS.get("tp_student", null));
     var s = t && LS.get(stateKey(t.id, act), null);
     if (!t || !s || s.submitted || !t.sections) { LS.del("tp_active"); return false; }
     T = t; S = s;

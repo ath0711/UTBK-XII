@@ -300,6 +300,7 @@ window.APP_CONFIG = {
     "tests/asas-binglan.js",
     "tests/remedial-1.js",
     "tests/remedial-latihan-1.js",
+    "tests/remedial-asas-xii.js",
     "tests/remedial-sts.js",
     "tests/passive.js"
   ]
