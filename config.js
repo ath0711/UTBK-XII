@@ -228,13 +228,13 @@ window.APP_CONFIG = {
   testSettings: {
     "asas-binglan": {
       "openFrom": "2026-12-10T15:30:00+08:00",
-      "closeAt": "2026-12-10T18:15:00+08:00",
+      "closeAt": "2026-12-12T18:15:00+08:00",
       "classes": [
         "XII Paket A",
         "Guru (uji coba)"
       ],
       "hidden": false,
-      "attempts": 2,
+      "attempts": 1,
       "duration": 50,
       "review": "answers"
     },
@@ -310,7 +310,6 @@ window.APP_CONFIG = {
     "tests/remedial-1.js",
     "tests/remedial-latihan-1.js",
     "tests/remedial-asas-xii.js",
-    "tests/remedial-latihan-1b.js",
     "tests/remedial-sts.js",
     "tests/passive.js"
   ]
