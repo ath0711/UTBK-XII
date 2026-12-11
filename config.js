@@ -267,6 +267,15 @@ window.APP_CONFIG = {
     "remedial-latihan-1": {
       "attempts": 1,
       "closeAt": "2026-12-11T10:19:00+08:00"
+    },
+    "remedial-asas-xii": {
+      "classes": [
+        "XII Paket A",
+        "XII Paket C",
+        "XII Paket D",
+        "Guru (uji coba)"
+      ],
+      "attempts": 1
     }
   },
 
