@@ -194,6 +194,47 @@ window.APP_CONFIG = {
       Quinsha Malika Ridzkyllah
       Muh. Fatir Afrian
     `,
+    "XI Al Hafidz": `
+      A. Sri Mulyani Djabbar
+      Abdul Rahman
+      Adila Syafira
+      Afifah Nadhif Irzaputri
+      Aisyah Ali
+      Alghumaisyah Mubarani
+      Amelia
+      B. Eiliyah Maghfirah Parawansa
+      Fahira Husnatul Jannah
+      Firhan Fahilah Arif
+      Muh. Afzal Aidan Amri
+      Muh. Fathin Faris
+      Muhammad Al Farabi Anas
+      Muhammad Fajar
+      Nailah Rafiuddin
+      Naura Nidya Alifa
+      Raihanah Syahda Salsabila
+      Syaiful
+    `,
+    "XI Al Halim": `
+      Ahmad Rayhan Fadillah
+      Al Mirah Ramli
+      Andi Eiva Saheen'a Banrong
+      Andi Naifa Azizah Fahdrin
+      Aqueela Putri Yeira Suratinoyo
+      Azhar Basysyar Makkawang
+      B. Syathir Ahmad Arman
+      Dini Mauliana W. Hermanto
+      Faizah Aliya Khairan
+      Hilmi Az Zaky Muhammad
+      Khoiria Nadiva
+      M. Wahyu
+      Mahatma Gandi
+      Md. Qais Anur
+      Muh. Ripal
+      Muhammad Dien Safwan Yusran
+      Muhammad Emil Adrian
+      Nurul Ilmi Salzabila
+      Radiah
+    `,
     "Guru (uji coba)": `
       Fatma sari
     `
@@ -311,6 +352,39 @@ window.APP_CONFIG = {
     "tests/remedial-latihan-1.js",
     "tests/remedial-asas-xii.js",
     "tests/remedial-sts.js",
-    "tests/passive.js"
+    "tests/passive.js",
+    "tests/rp-xiw-present-b.js",
+    "tests/rp-xiw-comparison-a.js",
+    "tests/rp-xiw-comparison-b.js",
+    "tests/rp-xiw-conditional-a.js",
+    "tests/rp-xiw-conditional-b.js",
+    "tests/rp-xil-verbal-nominal-a.js",
+    "tests/rp-xil-verbal-nominal-b.js",
+    "tests/rp-xil-past-a.js",
+    "tests/rp-xil-past-b.js",
+    "tests/rp-xil-past-cont-a.js",
+    "tests/rp-xil-past-cont-b.js",
+    "tests/rp-xil-past-vs-cont-a.js",
+    "tests/rp-xil-past-vs-cont-b.js",
+    "tests/rp-xil-narrative-a.js",
+    "tests/rp-xil-narrative-b.js",
+    "tests/rp-xil-exposition-a.js",
+    "tests/rp-xil-exposition-b.js",
+    "tests/rp-xil-fact-opinion-a.js",
+    "tests/rp-xil-fact-opinion-b.js",
+    "tests/rp-xil-passive-a.js",
+    "tests/rp-xil-passive-b.js",
+    "tests/rp-xil-sts-a.js",
+    "tests/rp-xil-sts-b.js",
+    "tests/rp-xil-sas-a.js",
+    "tests/rp-xil-sas-b.js",
+    "tests/rp-xiil-exposition-a.js",
+    "tests/rp-xiil-sts-a.js",
+    "tests/rp-xiil-sts-b.js",
+    "tests/rp-xiil-sas-a.js",
+    "tests/rp-xiil-sas-b.js",
+    "tests/rp-xiil-discussion-a.js",
+    "tests/rp-xiil-reading-a.js",
+    "tests/rp-xiil-reading-b.js"
   ]
 };

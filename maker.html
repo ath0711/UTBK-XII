@@ -33,7 +33,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar"><h1>Test Maker — UTBK Training</h1><div class="who"><a href="index.html">Open student page</a></div></div>
+  <div class="topbar"><h1>Test Maker — UTBK Training</h1><div class="who"><a href="#codeCard">Hidden access code</a> · <a href="index.html">Open student page</a></div></div>
   <div class="page">
 
     <div class="card">
@@ -94,6 +94,22 @@ EXPLANATION: (optional — appears only in the teacher's answer key)
       <div id="result"></div>
     </div>
 
+    <div class="card" id="codeCard">
+      <h2>Hidden access code</h2>
+      <p class="muted small">Use this when all students must start at the same time. Your code is scrambled, so students can't find it in config.js.</p>
+      <div class="grid2">
+        <div><label class="field" for="hcTest">Test ID</label><input type="text" id="hcTest" value="diagnostic-1"></div>
+        <div><label class="field" for="hcCode">Code students will type</label><input type="text" id="hcCode" placeholder="e.g. PAKETA1" autocomplete="off"></div>
+      </div>
+      <div id="hcOut" style="margin-top:14px" hidden>
+        <p style="margin:0 0 6px">Put this line in <code>config.js</code> → <code>accessCodes</code>:</p>
+        <code class="cfg" id="hcLine" style="display:inline-block;padding:8px 10px;font-size:15px;user-select:all"></code>
+        <button class="btn ghost" id="hcCopy" style="margin-left:8px;padding:7px 12px">Copy</button>
+        <p class="muted small" style="margin-top:10px">Tip: type <code>reset</code> as Test ID to make a new teacher PIN (the line replaces <code>teacherResetCode</code> in config.js).</p>
+        <p class="muted small" style="margin-top:4px">To let students start any time again, change it back to <code>"diagnostic-1": ""</code></p>
+      </div>
+    </div>
+
     <div class="card">
       <h2>How to publish a new test</h2>
       <ol class="steps">
@@ -104,14 +120,29 @@ EXPLANATION: (optional — appears only in the teacher's answer key)
         <li>Keep the <b>.txt</b> and the <b>answer key</b> on your own computer. Do <u>not</u> upload the answer key to GitHub.</li>
       </ol>
     </div>
-    <div class="footer">Herianto, S.Si. · UTBK Training</div>
+    <div class="footer">Fatma sari · UTBK Training</div>
   </div>
 
-  <script src="assets/common.js"></script>
+  <script src="assets/common.js?v=3"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };
     var lastParsed = null;
+
+    function hcUpdate() {
+      var code = $("hcCode").value.trim().toUpperCase(), id = TP.slug($("hcTest").value);
+      $("hcOut").hidden = !code;
+      if (code) $("hcLine").textContent = id === "reset" ? 'teacherResetCode: "hidden:' + TP.hash(code) + '",'
+        : '"' + id + '": "hidden:' + TP.hash(code) + '",';
+    }
+    $("hcCode").addEventListener("input", hcUpdate);
+    $("hcTest").addEventListener("input", hcUpdate);
+    $("hcCopy").onclick = function () {
+      var t = $("hcLine").textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+        $("hcCopy").textContent = "Copied ✓"; setTimeout(function () { $("hcCopy").textContent = "Copy"; }, 1500);
+      }).catch(function () { alert("Select the line and copy it manually."); });
+    };
 
     $("title").addEventListener("input", function () {
       if (!$("tid").dataset.touched) $("tid").value = TP.slug($("title").value);
@@ -196,7 +227,7 @@ EXPLANATION: (optional — appears only in the teacher's answer key)
       $("result").innerHTML = html + body;
       if (!p.errors.length) {
         $("dlJs").onclick = function () { var mm = meta(); download(mm.id + ".js", TP.testFileSource(TP.buildTestObject(mm, lastParsed)), "text/javascript"); };
-        $("dlKey").onclick = function () { var mm = meta(); download("answer-key-" + mm.id + ".html", TP.answerKeyHTML(mm, lastParsed, "Herianto, S.Si."), "text/html"); };
+        $("dlKey").onclick = function () { var mm = meta(); download("answer-key-" + mm.id + ".html", TP.answerKeyHTML(mm, lastParsed, "Fatma sari"), "text/html"); };
         $("dlTxt").onclick = function () { var mm = meta(); download(mm.id + ".txt", "#SETTINGS " + JSON.stringify(mm) + "\n" + $("src").value); };
       }
       $("out").scrollIntoView({ behavior: "smooth" });
