@@ -269,7 +269,7 @@ window.APP_CONFIG = {
   testSettings: {
     "asas-binglan": {
       "openFrom": "2026-12-10T15:30:00+08:00",
-      "closeAt": "2026-12-12T18:15:00+08:00",
+      "closeAt": "2026-12-15T18:15:00+08:00",
       "classes": [
         "XII Paket A",
         "Guru (uji coba)"
