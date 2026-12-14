@@ -317,6 +317,9 @@ window.APP_CONFIG = {
         "Guru (uji coba)"
       ],
       "attempts": 1
+    },
+    "paket-1-lbe": {
+      "closeAt": "2026-12-15T18:50:00+08:00"
     }
   },
 
