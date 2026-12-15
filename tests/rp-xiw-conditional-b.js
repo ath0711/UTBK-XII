@@ -13,7 +13,10 @@ registerTest({
  "open": true,
  "classes": [
   "XI Al Hafidz",
-  "XI Al Halim"
+  "XI Al Halim",
+  "XI Paket A",
+  "XI Paket C",
+  "XI Paket D"
  ],
  "codeHash": "",
  "sections": [
