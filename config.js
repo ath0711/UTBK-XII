@@ -320,6 +320,63 @@ window.APP_CONFIG = {
     },
     "paket-1-lbe": {
       "closeAt": "2026-12-15T18:50:00+08:00"
+    },
+    "rp-xiil-diagnostik": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xiil-discussion": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xiil-exposition": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xiil-reading": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xiil-sas": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xiil-sts": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-exposition": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-fact-opinion": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-narrative": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-passive": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-past": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-past-cont": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-past-vs-cont": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-sas": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-sts": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xil-verbal-nominal": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xiw-comparison": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xiw-conditional": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp-xiw-present": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
     }
   },
 
