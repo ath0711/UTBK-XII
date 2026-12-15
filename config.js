@@ -377,6 +377,51 @@ window.APP_CONFIG = {
     },
     "rp-xiw-present": {
       "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xiil-diagnostik": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xiil-discussion": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xiil-exposition": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xiil-reading": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xiil-sas": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xiil-sts": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xil-fact-opinion": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xil-passive": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xil-past": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xil-past-cont": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xil-past-vs-cont": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xil-sas": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xil-sts": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xiw-conditional": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
+    },
+    "rp2-xiw-present": {
+      "closeAt": "2026-12-15T22:00:00+08:00"
     }
   },
 
@@ -447,6 +492,25 @@ window.APP_CONFIG = {
     "tests/rp-xiil-reading-a.js",
     "tests/rp-xiil-reading-b.js",
     "tests/rp-xiil-diagnostik-a.js",
-    "tests/rp-xiil-diagnostik-b.js"
+    "tests/rp-xiil-diagnostik-b.js",
+    "tests/rp2-xiw-present-b.js",
+    "tests/rp2-xiw-conditional-a.js",
+    "tests/rp2-xil-past-b.js",
+    "tests/rp2-xil-past-cont-a.js",
+    "tests/rp2-xil-past-cont-b.js",
+    "tests/rp2-xil-past-vs-cont-a.js",
+    "tests/rp2-xil-past-vs-cont-b.js",
+    "tests/rp2-xil-fact-opinion-a.js",
+    "tests/rp2-xil-passive-a.js",
+    "tests/rp2-xil-passive-b.js",
+    "tests/rp2-xil-sts-a.js",
+    "tests/rp2-xil-sts-b.js",
+    "tests/rp2-xil-sas-b.js",
+    "tests/rp2-xiil-exposition-a.js",
+    "tests/rp2-xiil-sts-a.js",
+    "tests/rp2-xiil-sas-a.js",
+    "tests/rp2-xiil-discussion-a.js",
+    "tests/rp2-xiil-reading-a.js",
+    "tests/rp2-xiil-diagnostik-a.js"
   ]
 };
