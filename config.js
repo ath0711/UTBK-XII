@@ -388,6 +388,8 @@ window.APP_CONFIG = {
     "tests/rp-xiil-sas-b.js",
     "tests/rp-xiil-discussion-a.js",
     "tests/rp-xiil-reading-a.js",
-    "tests/rp-xiil-reading-b.js"
+    "tests/rp-xiil-reading-b.js",
+    "tests/rp-xiil-diagnostik-a.js",
+    "tests/rp-xiil-diagnostik-b.js"
   ]
 };
