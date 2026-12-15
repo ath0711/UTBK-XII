@@ -208,6 +208,7 @@ registerTest({
  "students": [
   "Syaiful",
   "B. Syathir Ahmad Arman",
+  "M. Wahyu",
   "Muhammad Emil Adrian"
  ],
  "openFrom": "2026-12-14T08:00:00+08:00",
