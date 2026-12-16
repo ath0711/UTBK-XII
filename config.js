@@ -459,6 +459,7 @@ window.APP_CONFIG = {
     "tests/remedial-sts.js",
     "tests/passive.js",
     "tests/rp-xiw-present-b.js",
+    "tests/rp-xiw-sas-b.js",
     "tests/rp-xiw-comparison-a.js",
     "tests/rp-xiw-comparison-b.js",
     "tests/rp-xiw-conditional-a.js",
