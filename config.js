@@ -268,7 +268,7 @@ window.APP_CONFIG = {
      openFrom / closeAt: when students see the test (WITA). classes: [] = all classes. hidden: true = students don't see it. */
   testSettings: {
     "asas-binglan": {
-      "openFrom": "2026-12-10T15:30:00+08:00",
+      "openFrom": "2026-12-16T12:30:00+08:00",
       "closeAt": "2026-12-16T22:15:00+08:00",
       "classes": [
         "XII Paket A",
