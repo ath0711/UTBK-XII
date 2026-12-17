@@ -400,7 +400,7 @@ window.APP_CONFIG = {
       "closeAt": "2026-12-16T10:00:00+08:00"
     },
     "rp2-xil-passive": {
-      "closeAt": "2026-12-16T10:00:00+08:00"
+      "closeAt": "2026-12-17T16:00:00+08:00"
     },
     "rp2-xil-past": {
       "closeAt": "2026-12-16T10:00:00+08:00"
